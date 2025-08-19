@@ -36,8 +36,8 @@ the probability density $p(x,t)$ satisfies
 
 $$
 \frac{\partial p(x,t)}{\partial t}
-= -\frac{\partial}{\partial x}\!\big[a(x)p(x,t)\big]
-+ \frac12\,\frac{\partial^2}{\partial x^2}\!\big[b(x)^2 p(x,t)\big].
+= -\frac{\partial}{\partial x}\![a(x)p(x,t)]
++ \frac12\,\frac{\partial^2}{\partial x^2}\![b(x)^2 p(x,t)].
 $$
 
 - The **first term** represents **drift** (deterministic flow).  
