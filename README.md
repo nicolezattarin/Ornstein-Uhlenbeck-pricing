@@ -189,3 +189,81 @@ $\sigma^2 = 2 k_B T / \gamma.$
 
 The OU process is the overdamped Langevin equation in a harmonic potential.  
 It describes **thermal fluctuations about equilibrium**, with an **exponential memory** and a **Gaussian stationary state** determined by the thermal energy and trap stiffness.
+
+
+## Applications in Finance
+
+The Ornstein–Uhlenbeck process and related stochastic equations play a central role in **quantitative finance**, particularly in modeling mean-reverting phenomena. Here are the main applications:
+
+### 1. Interest Rate Modeling
+
+The OU process forms the backbone of several **short-rate models** for interest rates:
+
+- **Vasicek model**:  
+  The short-term interest rate $r_t$ is modeled as
+  $$
+  dr_t = \kappa (\theta - r_t)\, dt + \sigma\, dW_t,
+  $$
+  where:
+  - $\kappa$ is the speed of mean reversion,
+  - $\theta$ is the long-term mean rate,
+  - $\sigma$ is the volatility.  
+
+  This is exactly an OU process for the interest rate.  
+  It ensures **mean-reversion**, so interest rates do not drift to infinity or negative extremes (though negative rates are mathematically possible in this model).
+
+- **Applications**: Pricing bonds, interest rate derivatives, and risk management.
+
+---
+
+### 2. Commodity and Energy Markets
+
+Commodity prices (e.g., oil, natural gas, electricity) often **revert to a long-term equilibrium** due to supply-demand forces:
+
+$$
+dS_t = \kappa (\theta - S_t) dt + \sigma\, dW_t
+$$
+
+- $S_t$ = spot price of the commodity.  
+- Mean-reversion reflects production costs or storage limits.  
+
+- **Applications**:  
+  - Modeling futures curves.  
+  - Risk management for energy derivatives.  
+  - Storage optimization and pricing swing options.
+
+---
+
+### 3. Volatility Modeling
+
+Some stochastic volatility models treat volatility as **mean-reverting**, often modeled by a square-root OU process (Cox–Ingersoll–Ross type):
+
+$$
+d\sigma_t^2 = \kappa (\theta - \sigma_t^2) dt + \xi \sigma_t dW_t
+$$
+
+- Ensures volatility stays positive.  
+- Captures the observed **mean-reverting behavior** of implied and realized volatility.  
+
+- **Applications**: Option pricing (Heston model), risk management, Value-at-Risk calculations.
+
+---
+
+### 4. Spread Trading and Pairs Trading
+
+The OU process is widely used to model **price spreads** between pairs of correlated assets:
+
+- Suppose $X_t = S^A_t - S^B_t$ is the spread between two stock prices.  
+- Modeling $X_t$ as OU allows traders to **identify deviations from the mean** and implement **statistical arbitrage** strategies:  
+  - Buy when spread is below the long-term mean.  
+  - Sell when spread is above the mean.  
+
+- The **speed of mean reversion** ($\lambda$) determines holding periods and trading signals.
+
+---
+
+### 5. Risk Management and Scenario Analysis
+
+- **Fokker–Planck methods** can compute the **probability distribution** of mean-reverting variables at future times.  
+- This is useful for:  
+  - Calculating **default probabilities**.
