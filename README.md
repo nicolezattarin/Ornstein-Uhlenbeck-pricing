@@ -12,6 +12,7 @@ where:
 - $F(X_t)$ is the deterministic drift (e.g. forces from a potential),
 - $G(X_t)$ sets the noise amplitude,
 - $\xi(t)$ is Gaussian white noise with
+
   $$
   \langle \xi(t)\rangle = 0,
   \quad
@@ -26,10 +27,13 @@ It describes **individual trajectories** in phase space.
 ### What is a Fokker–Planck equation?
 A **Fokker–Planck equation (FPE)** describes how the **probability density** of a stochastic process evolves over time.  
 For an SDE of the form
+
 $$
 dX_t = a(X_t)\,dt + b(X_t)\,dW_t,
 $$
+
 the probability density $p(x,t)$ satisfies
+
 $$
 \frac{\partial p(x,t)}{\partial t}
 = -\frac{\partial}{\partial x}\!\big[a(x)p(x,t)\big]
@@ -41,9 +45,11 @@ $$
 
 Physically, the Fokker–Planck equation tells you **how an ensemble of particles spreads out in state space over time**, rather than describing one single trajectory.  
 For systems in equilibrium, its stationary solution is often the **Boltzmann distribution**:
+
 $$
 p_\mathrm{eq}(x) \propto e^{-U(x)/k_B T},
 $$
+
 where $U(x)$ is the potential energy.
 
 ---
@@ -74,9 +80,11 @@ Examples include a **colloidal bead in an optical trap**, or the **thermal vibra
 
 Unlike free Brownian motion, which wanders indefinitely, the OU process fluctuates **around a stable mean position**.  
 Its dynamics exhibit **exponentially decaying correlations** — the particle “forgets” its initial state on a characteristic relaxation time  
+
 $$
 \tau = \frac{\gamma}{k},
 $$  
+
 where $\gamma$ is the friction coefficient and $k$ is the spring stiffness.  
 
 At long times, the motion reaches **thermal equilibrium**, described by a stationary Gaussian distribution.  
@@ -103,9 +111,11 @@ Let $x(t)\in\mathbb{R}$ be the coordinate of a particle in a harmonic potential 
 $$
 m\,\ddot x(t) = -\gamma \dot x(t) - k x(t) + \sqrt{2\gamma k_B T}\,\xi(t),
 $$
+
 with $\xi(t)=dW_t/dt$ (formal white noise).
 
 As a first-order system:
+
 $$
 \begin{cases}
 dq(t) = v(t)\,dt, \\
@@ -114,6 +124,7 @@ m\,dv(t) = -\gamma v(t)\,dt - k q(t)\,dt + \sqrt{2\gamma k_B T}\,dW_t .
 $$
 
 The invariant distribution is Maxwell–Boltzmann:
+
 $$
 \pi(q,v) \propto \exp\!\Big(-\tfrac{1}{k_B T}\big(\tfrac12 m v^2 + \tfrac12 k q^2\big)\Big).
 $$
@@ -123,9 +134,11 @@ $$
 ### 3. Overdamped limit — the Ornstein–Uhlenbeck process
 
 When inertia is negligible ($m\to0$):
+
 $$
 dx_t = -\lambda x_t\,dt + \sigma\,dW_t,
 $$
+
 where $\lambda=\tfrac{k}{\gamma},\quad \sigma=\sqrt{\tfrac{2k_B T}{\gamma}}.$
 
 This is the **OU process**, linear with additive noise.
@@ -148,10 +161,13 @@ $$
 ### 5. Fokker–Planck equation
 
 The density $p(x,t)$ satisfies
+
 $$
 \partial_t p = \lambda\,\partial_x(x p) + \tfrac12\sigma^2 \partial_{xx}^2 p.
 $$
+
 Stationary solution:
+
 $$
 \pi(x)=\sqrt{\frac{k}{2\pi k_B T}}\exp\!\Big(-\frac{k x^2}{2k_B T}\Big).
 $$
