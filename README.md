@@ -87,7 +87,8 @@ $$
 where $\gamma$ is the friction coefficient and $k$ is the spring stiffness.  
 
 At long times, the motion reaches **thermal equilibrium**, described by a stationary Gaussian distribution.  
-The width of these equilibrium fluctuations is set by the **thermal energy** $k_B T$:  
+The width of these equilibrium fluctuations is set by the **thermal energy** $k_B T$:
+  
 $$
 \mathrm{Var}(x) = \frac{k_B T}{k}.
 $$
