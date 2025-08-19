@@ -188,17 +188,19 @@ The Ornstein–Uhlenbeck process and related stochastic equations play a central
 The OU process forms the backbone of several **short-rate models** for interest rates:
 
 - **Vasicek model**:  
-  The short-term interest rate $r_t$ is modeled as
-  $$
-  dr_t = \kappa (\theta - r_t)\, dt + \sigma\, dW_t,
-  $$
-  where:
-  - $\kappa$ is the speed of mean reversion,
-  - $\theta$ is the long-term mean rate,
-  - $\sigma$ is the volatility.  
+The short-term interest rate $r_t$ is modeled as
 
-  This is exactly an OU process for the interest rate.  
-  It ensures **mean-reversion**, so interest rates do not drift to infinity or negative extremes (though negative rates are mathematically possible in this model).
+$$
+dr_t = \kappa (\theta - r_t)\, dt + \sigma\, dW_t,
+$$
+
+where:
+- $\kappa$ is the speed of mean reversion,
+- $\theta$ is the long-term mean rate,
+- $\sigma$ is the volatility.  
+
+This is exactly an OU process for the interest rate.  
+It ensures **mean-reversion**, so interest rates do not drift to infinity or negative extremes (though negative rates are mathematically possible in this model).
 
 - **Applications**: Pricing bonds, interest rate derivatives, and risk management.
 
