@@ -88,7 +88,7 @@ where $\gamma$ is the friction coefficient and $k$ is the spring stiffness.
 
 At long times, the motion reaches **thermal equilibrium**, described by a stationary Gaussian distribution.  
 The width of these equilibrium fluctuations is set by the **thermal energy** $k_B T$:
-  
+
 $$
 \mathrm{Var}(x) = \frac{k_B T}{k}.
 $$
@@ -152,9 +152,9 @@ x_t = e^{-\lambda t} x_0 + \sigma\int_0^t e^{-\lambda (t-s)}\,dW_s .
 $$
 
 - Mean: $\mathbb{E}[x_t] = e^{-\lambda t} x_0$.  
-- Variance: $\operatorname{Var}(x_t) = \frac{k_B T}{k}(1-e^{-2\lambda t})$.  
+- Variance: $Var(x_t) = \frac{k_B T}{k}(1-e^{-2\lambda t})$.  
 - Stationary law: $x_t\sim\mathcal{N}(0,k_B T/k)$.  
-- Autocovariance: $\operatorname{Cov}(x_s,x_t)=\frac{k_B T}{k}e^{-\lambda|t-s|}$.
+- Autocovariance: $Cov(x_s,x_t)=\frac{k_B T}{k}e^{-\lambda|t-s|}$.
 
 ---
 
