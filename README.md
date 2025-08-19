@@ -3,9 +3,11 @@
 ### What is a Langevin equation?
 A **Langevin equation** describes the dynamics of a system subject to both deterministic forces and random fluctuations.  
 It is written as a **stochastic differential equation (SDE)** of the form
+
 $$
 \frac{dX_t}{dt} = F(X_t) + G(X_t)\,\xi(t),
 $$
+
 where:
 - $F(X_t)$ is the deterministic drift (e.g. forces from a potential),
 - $G(X_t)$ sets the noise amplitude,
