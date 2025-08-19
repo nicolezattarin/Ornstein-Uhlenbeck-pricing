@@ -54,7 +54,7 @@ where $U(x)$ is the potential energy.
 ---
 
 **Comparison:**  
-- The **Langevin equation** is trajectory-based (microscopic viewpoint)  $ \rightarrow $  describes how a single particle moves, including random fluctuations.
+- The **Langevin equation** is trajectory-based (microscopic viewpoint) $\rightarrow$ describes how a single particle moves, including random fluctuations.
 - The **Fokker–Planck equation** is density-based (statistical viewpoint) $\rightarrow$ describes how a cloud of many such particles spreads over time.
 
 Every solution of the Langevin equation contributes to the probability density in the Fokker–Planck description.
