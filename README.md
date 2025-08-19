@@ -22,7 +22,6 @@ $$
 Physically, a Langevin equation models a **particle experiencing friction, deterministic forces, and random thermal kicks** from its environment.  
 It describes **individual trajectories** in phase space.
 
----
 
 ### What is a Fokker–Planck equation?
 A **Fokker–Planck equation (FPE)** describes how the **probability density** of a stochastic process evolves over time.  
@@ -50,8 +49,6 @@ p_\mathrm{eq}(x) \propto e^{-U(x)/k_B T},
 $$
 
 where $U(x)$ is the potential energy.
-
----
 
 **Comparison:**  
 - The **Langevin equation** is trajectory-based (microscopic viewpoint) $\rightarrow$ describes how a single particle moves, including random fluctuations.
@@ -96,15 +93,11 @@ $$
 In short: the OU process is **diffusion restrained by a spring** — a balance of randomness, dissipation, and restoring forces.
 
 
----
-
 ## 1. Setup and notation
 
 Let $x(t)\in\mathbb{R}$ be the coordinate of a particle in a harmonic potential $U(x)=\tfrac12 k x^2$.  
 - $m$ = mass, $\gamma>0$ = friction coefficient, $T$ = temperature.  
 - $W_t$ = standard Wiener process.  
-
----
 
 ### 2. Underdamped Langevin equation (second order)
 
@@ -129,7 +122,6 @@ $$
 \pi(q,v) \propto \exp\!\Big(-\tfrac{1}{k_B T}\big(\tfrac12 m v^2 + \tfrac12 k q^2\big)\Big).
 $$
 
----
 
 ### 3. Overdamped limit — the Ornstein–Uhlenbeck process
 
@@ -143,7 +135,6 @@ where $\lambda=\tfrac{k}{\gamma},\quad \sigma=\sqrt{\tfrac{2k_B T}{\gamma}}.$
 
 This is the **OU process**, linear with additive noise.
 
----
 
 ### 4. Solution and properties
 
@@ -156,7 +147,6 @@ $$
 - Stationary law: $x_t\sim\mathcal{N}(0,k_B T/k)$.  
 - Autocovariance: $Cov(x_s,x_t)=\frac{k_B T}{k}e^{-\lambda|t-s|}$.
 
----
 
 ### 5. Fokker–Planck equation
 
@@ -172,7 +162,6 @@ $$
 \pi(x)=\sqrt{\frac{k}{2\pi k_B T}}\exp\!\Big(-\frac{k x^2}{2k_B T}\Big).
 $$
 
----
 
 ### 6. Physical meaning of parameters
 
@@ -185,12 +174,11 @@ $$
 Noise amplitude and damping are linked by equilibrium thermodynamics:  
 $\sigma^2 = 2 k_B T / \gamma.$
 
----
 
 The OU process is the overdamped Langevin equation in a harmonic potential.  
 It describes **thermal fluctuations about equilibrium**, with an **exponential memory** and a **Gaussian stationary state** determined by the thermal energy and trap stiffness.
 
-
+---
 ## Applications in Finance
 
 The Ornstein–Uhlenbeck process and related stochastic equations play a central role in **quantitative finance**, particularly in modeling mean-reverting phenomena. Here are the main applications:
@@ -214,7 +202,6 @@ The OU process forms the backbone of several **short-rate models** for interest 
 
 - **Applications**: Pricing bonds, interest rate derivatives, and risk management.
 
----
 
 ### 2. Commodity and Energy Markets
 
@@ -232,8 +219,6 @@ $$
   - Risk management for energy derivatives.  
   - Storage optimization and pricing swing options.
 
----
-
 ### 3. Volatility Modeling
 
 Some stochastic volatility models treat volatility as **mean-reverting**, often modeled by a square-root OU process (Cox–Ingersoll–Ross type):
@@ -247,7 +232,6 @@ $$
 
 - **Applications**: Option pricing (Heston model), risk management, Value-at-Risk calculations.
 
----
 
 ### 4. Spread Trading and Pairs Trading
 
@@ -260,7 +244,6 @@ The OU process is widely used to model **price spreads** between pairs of correl
 
 - The **speed of mean reversion** ($\lambda$) determines holding periods and trading signals.
 
----
 
 ### 5. Risk Management and Scenario Analysis
 
