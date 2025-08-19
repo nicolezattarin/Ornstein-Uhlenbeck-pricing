@@ -13,11 +13,11 @@ where:
 - $G(X_t)$ sets the noise amplitude,
 - $\xi(t)$ is Gaussian white noise with
 
-  $$
-  \langle \xi(t)\rangle = 0,
-  \quad
-  \langle \xi(t)\xi(s)\rangle = \delta(t-s).
-  $$
+$$
+\langle \xi(t)\rangle = 0,
+\quad
+\langle \xi(t)\xi(s)\rangle = \delta(t-s).
+$$
 
 Physically, a Langevin equation models a **particle experiencing friction, deterministic forces, and random thermal kicks** from its environment.  
 It describes **individual trajectories** in phase space.
