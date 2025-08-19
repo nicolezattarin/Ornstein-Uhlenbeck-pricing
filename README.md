@@ -189,9 +189,11 @@ The OU process forms the backbone of several **short-rate models** for interest 
 
 - **Vasicek model**:  
   The short-term interest rate $r_t$ is modeled as
+  
   $$
   dr_t = \kappa (\theta - r_t)\, dt + \sigma\, dW_t,
   $$
+  
   where:
   - $\kappa$ is the speed of mean reversion,
   - $\theta$ is the long-term mean rate,
