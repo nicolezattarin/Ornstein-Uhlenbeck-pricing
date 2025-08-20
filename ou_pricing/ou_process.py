@@ -1,0 +1,301 @@
+"""
+Core Ornstein-Uhlenbeck process implementation.
+
+This module provides the fundamental OrnsteinUhlenbeck class for simulating
+and analyzing mean-reverting stochastic processes.
+"""
+
+import numpy as np
+from scipy import stats
+from typing import Optional, Tuple, Union
+import matplotlib.pyplot as plt
+
+
+class OrnsteinUhlenbeck:
+    """
+    Ornstein-Uhlenbeck process implementation.
+    
+    The OU process is defined by the SDE:
+    dx_t = -λ(x_t - μ)dt + σ dW_t
+    
+    Where:
+    - λ (lambda_): mean reversion speed
+    - μ (mu): long-term mean
+    - σ (sigma): volatility
+    """
+    
+    def __init__(self, lambda_: float, mu: float = 0.0, sigma: float = 1.0):
+        """
+        Initialize the Ornstein-Uhlenbeck process.
+        
+        Parameters
+        ----------
+        lambda_ : float
+            Mean reversion speed (must be positive)
+        mu : float, default=0.0
+            Long-term mean
+        sigma : float, default=1.0
+            Volatility (must be positive)
+        """
+        if lambda_ <= 0:
+            raise ValueError("Mean reversion speed (lambda) must be positive")
+        if sigma <= 0:
+            raise ValueError("Volatility (sigma) must be positive")
+            
+        self.lambda_ = lambda_
+        self.mu = mu
+        self.sigma = sigma
+    
+    def simulate(
+        self,
+        T: float,
+        n_steps: int,
+        x0: float = 0.0,
+        n_paths: int = 1,
+        random_state: Optional[int] = None
+    ) -> Tuple[np.ndarray, np.ndarray]:
+        """
+        Simulate paths of the OU process.
+        
+        Parameters
+        ----------
+        T : float
+            Time horizon
+        n_steps : int
+            Number of time steps
+        x0 : float, default=0.0
+            Initial value
+        n_paths : int, default=1
+            Number of paths to simulate
+        random_state : int, optional
+            Random seed for reproducibility
+            
+        Returns
+        -------
+        times : np.ndarray
+            Time points
+        paths : np.ndarray
+            Simulated paths, shape (n_steps+1, n_paths)
+        """
+        if random_state is not None:
+            np.random.seed(random_state)
+            
+        dt = T / n_steps
+        times = np.linspace(0, T, n_steps + 1)
+        
+        # Pre-allocate paths array
+        paths = np.zeros((n_steps + 1, n_paths))
+        paths[0] = x0
+        
+        # Pre-compute coefficients for efficiency
+        exp_lambda_dt = np.exp(-self.lambda_ * dt)
+        sigma_coeff = self.sigma * np.sqrt((1 - exp_lambda_dt**2) / (2 * self.lambda_))
+        
+        # Generate random increments
+        dW = np.random.normal(0, 1, (n_steps, n_paths))
+        
+        # Simulate using exact solution for discrete steps
+        for i in range(n_steps):
+            paths[i + 1] = (
+                self.mu + 
+                (paths[i] - self.mu) * exp_lambda_dt +
+                sigma_coeff * dW[i]
+            )
+            
+        return times, paths
+    
+    def mean(self, t: Union[float, np.ndarray], x0: float = 0.0) -> Union[float, np.ndarray]:
+        """
+        Theoretical mean at time t given initial condition.
+        
+        Parameters
+        ----------
+        t : float or array_like
+            Time points
+        x0 : float, default=0.0
+            Initial value
+            
+        Returns
+        -------
+        mean : float or np.ndarray
+            Theoretical mean at time t
+        """
+        return self.mu + (x0 - self.mu) * np.exp(-self.lambda_ * t)
+    
+    def variance(self, t: Union[float, np.ndarray]) -> Union[float, np.ndarray]:
+        """
+        Theoretical variance at time t.
+        
+        Parameters
+        ----------
+        t : float or array_like
+            Time points
+            
+        Returns
+        -------
+        variance : float or np.ndarray
+            Theoretical variance at time t
+        """
+        return (self.sigma**2 / (2 * self.lambda_)) * (1 - np.exp(-2 * self.lambda_ * t))
+    
+    def stationary_variance(self) -> float:
+        """
+        Stationary variance of the process.
+        
+        Returns
+        -------
+        variance : float
+            Stationary variance
+        """
+        return self.sigma**2 / (2 * self.lambda_)
+    
+    def autocorrelation(self, tau: Union[float, np.ndarray]) -> Union[float, np.ndarray]:
+        """
+        Autocorrelation function of the stationary process.
+        
+        Parameters
+        ----------
+        tau : float or array_like
+            Time lag
+            
+        Returns
+        -------
+        autocorr : float or np.ndarray
+            Autocorrelation at lag tau
+        """
+        return np.exp(-self.lambda_ * np.abs(tau))
+    
+    def density(self, x: np.ndarray, t: float, x0: float = 0.0) -> np.ndarray:
+        """
+        Probability density function at time t.
+        
+        Parameters
+        ----------
+        x : array_like
+            Values at which to evaluate the density
+        t : float
+            Time point
+        x0 : float, default=0.0
+            Initial value
+            
+        Returns
+        -------
+        density : np.ndarray
+            Probability density values
+        """
+        mean_t = self.mean(t, x0)
+        var_t = self.variance(t)
+        
+        return stats.norm.pdf(x, loc=mean_t, scale=np.sqrt(var_t))
+    
+    def log_likelihood(self, path: np.ndarray, times: np.ndarray) -> float:
+        """
+        Compute log-likelihood of observed path.
+        
+        Parameters
+        ----------
+        path : array_like
+            Observed path values
+        times : array_like
+            Time points
+            
+        Returns
+        -------
+        log_likelihood : float
+            Log-likelihood value
+        """
+        path = np.asarray(path)
+        times = np.asarray(times)
+        
+        if len(path) != len(times):
+            raise ValueError("Path and times must have same length")
+        if len(path) < 2:
+            raise ValueError("Need at least 2 observations")
+            
+        dt = np.diff(times)
+        dx = np.diff(path)
+        
+        # Expected change
+        expected_dx = -self.lambda_ * (path[:-1] - self.mu) * dt
+        
+        # Variance of change
+        var_dx = (self.sigma**2 / (2 * self.lambda_)) * (1 - np.exp(-2 * self.lambda_ * dt))
+        
+        # Log-likelihood
+        residuals = dx - expected_dx
+        log_likelihood = -0.5 * np.sum(
+            np.log(2 * np.pi * var_dx) + (residuals**2 / var_dx)
+        )
+        
+        return log_likelihood
+    
+    def plot_paths(
+        self,
+        times: np.ndarray,
+        paths: np.ndarray,
+        figsize: Tuple[int, int] = (12, 6),
+        title: Optional[str] = None
+    ) -> plt.Figure:
+        """
+        Plot simulated paths.
+        
+        Parameters
+        ----------
+        times : array_like
+            Time points
+        paths : array_like
+            Paths to plot, shape (n_steps, n_paths)
+        figsize : tuple, default=(12, 6)
+            Figure size
+        title : str, optional
+            Plot title
+            
+        Returns
+        -------
+        fig : matplotlib.figure.Figure
+            The figure object
+        """
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=figsize)
+        
+        # Plot paths
+        if paths.shape[1] <= 10:
+            # Plot all paths if few
+            for i in range(paths.shape[1]):
+                ax1.plot(times, paths[:, i], alpha=0.7, linewidth=0.8)
+        else:
+            # Plot subset if many paths
+            for i in range(min(10, paths.shape[1])):
+                ax1.plot(times, paths[:, i], alpha=0.5, linewidth=0.5)
+        
+        # Add theoretical mean
+        ax1.plot(times, self.mean(times, paths[0, 0]), 'r--', linewidth=2, label='Theoretical mean')
+        ax1.axhline(y=self.mu, color='k', linestyle=':', alpha=0.5, label='Long-term mean')
+        ax1.set_xlabel('Time')
+        ax1.set_ylabel('Value')
+        ax1.set_title('OU Process Paths')
+        ax1.legend()
+        ax1.grid(True, alpha=0.3)
+        
+        # Plot final distribution vs theoretical
+        if paths.shape[1] > 1:
+            final_values = paths[-1, :]
+            ax2.hist(final_values, bins=30, density=True, alpha=0.7, color='skyblue', edgecolor='black')
+            
+            # Theoretical density at final time
+            x_range = np.linspace(final_values.min(), final_values.max(), 100)
+            theoretical_density = self.density(x_range, times[-1], paths[0, 0])
+            ax2.plot(x_range, theoretical_density, 'r-', linewidth=2, label='Theoretical')
+            ax2.set_xlabel('Final Value')
+            ax2.set_ylabel('Density')
+            ax2.set_title('Final Distribution')
+            ax2.legend()
+            ax2.grid(True, alpha=0.3)
+        
+        if title:
+            fig.suptitle(title)
+        
+        plt.tight_layout()
+        return fig
+    
+    def __repr__(self) -> str:
+        return f"OrnsteinUhlenbeck(λ={self.lambda_:.3f}, μ={self.mu:.3f}, σ={self.sigma:.3f})"
