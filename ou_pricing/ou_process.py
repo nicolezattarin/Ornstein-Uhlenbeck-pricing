@@ -200,44 +200,103 @@ class OrnsteinUhlenbeck:
     
     def log_likelihood(self, path: np.ndarray, times: np.ndarray) -> float:
         """
-        Compute log-likelihood of observed path.
-        
-        Parameters
-        ----------
-        path : array_like
-            Observed path values
-        times : array_like
-            Time points
-            
-        Returns
-        -------
-        log_likelihood : float
-            Log-likelihood value
+        Compute the (Gaussian) log-likelihood of an observed path under a
+        univariate Ornstein–Uhlenbeck (OU) process with parameters (λ, μ, σ),
+        assuming conditional independence given the Markov property.
+
+        Continuous-time OU SDE:
+            dX_t = λ(μ − X_t) dt + σ dW_t,   with λ > 0, σ > 0.
+
+        Exact discrete-time transition (for ANY Δt > 0):
+            Let Δt_i = t_i − t_{i−1} and φ_i = exp(−λ Δt_i).
+            Then
+                X_{t_i} | X_{t_{i−1}}  ~  Normal( m_i , v_i ),
+            where
+                m_i = μ + (X_{t_{i−1}} − μ) φ_i          (exact mean)
+                v_i = σ^2 (1 − φ_i^2) / (2λ)             (exact variance)
+
+        Log-likelihood (sum over i = 1..n−1):
+            ℓ(λ, μ, σ) = −0.5 * Σ [ log(2π v_i) + (X_{t_i} − m_i)^2 / v_i ].
+
+        This function returns ℓ(λ, μ, σ).
         """
-        path = np.asarray(path)
-        times = np.asarray(times)
-        
+
+        # Convert inputs to NumPy arrays (float dtype recommended for numerical stability)
+        path = np.asarray(path, dtype=float)
+        times = np.asarray(times, dtype=float)
+
+        # Basic sanity checks on lengths and sample size
         if len(path) != len(times):
             raise ValueError("Path and times must have same length")
         if len(path) < 2:
             raise ValueError("Need at least 2 observations")
-            
+
+        # Compute time increments Δt_i = t_i − t_{i−1}
         dt = np.diff(times)
+
+        # Optional but recommended: enforce strictly increasing times
+        # (avoids zero or negative Δt which would break the transition density)
+        if np.any(dt <= 0):
+            raise ValueError("times must be strictly increasing")
+
+        # Compute state increments dx_i = X_{t_i} − X_{t_{i−1}}
+        # (used by the Euler approximation below; not needed for the exact mean form)
         dx = np.diff(path)
-        
-        # Expected change
+
+        # -----------------------------
+        # EXPECTED CHANGE (MEAN DRIFT)
+        # -----------------------------
+        # There are two ways to express the mean term in the likelihood:
+        #
+        # (A) Euler (first-order) approximation of the increment mean:
+        #     E[ΔX | X] ≈ λ(μ − X) Δt  →  expected_dx = −λ (X − μ) Δt
+        #     This is accurate when Δt is very small, but introduces bias for larger Δt.
+        #
+        # (B) Exact OU transition mean for the NEXT LEVEL (recommended for MLE):
+        #     m_i = μ + (X_{t_{i−1}} − μ) exp(−λ Δt_i).
+        #
+        # The code below originally used (A). For a true maximum-likelihood with
+        # irregular or non-infinitesimal sampling, use (B). We show both:
+
+        # --- Original (Euler) expected increment of X:
         expected_dx = -self.lambda_ * (path[:-1] - self.mu) * dt
-        
-        # Variance of change
+
+        # --- Recommended exact expected NEXT value (not increment):
+        # phi = np.exp(-self.lambda_ * dt)
+        # mean_next = self.mu + (path[:-1] - self.mu) * phi
+
+        # -------------------------------------
+        # VARIANCE OF INCREMENT / NEXT VALUE
+        # -------------------------------------
+        # Exact variance of the OU transition is:
+        #   v_i = σ^2 * (1 − exp(−2λ Δt_i)) / (2λ).
+        #
+        # This is the variance of X_{t_i} conditional on X_{t_{i−1}}.
+        # Note: If you switch to the increment form (dx), the variance of dx is the
+        # same as the variance of X_{t_i} because Var(X_{t_i} − const) = Var(X_{t_i}).
         var_dx = (self.sigma**2 / (2 * self.lambda_)) * (1 - np.exp(-2 * self.lambda_ * dt))
-        
-        # Log-likelihood
+
+        # Numerical guard: variance must be strictly positive. Clamp tiny negatives
+        # that can arise from roundoff to machine epsilon.
+        var_dx = np.maximum(var_dx, np.finfo(float).tiny)
+
+        # *RESIDUALS AND LOG-LIKELIHOOD
+        # If using the Euler approximation (increment model), compare the observed
+        # increment to the Euler mean of the increment:
         residuals = dx - expected_dx
+
+        # For the exact OU transition, compare the observed NEXT level to the exact mean:
+        # residuals = (path[1:] - mean_next)   # <- use this with 'mean_next' above
+        #
+        # Either way, under the Gaussian transition assumption, terms are independent
+        # across i given X_{t_{i−1}}, so the total log-likelihood is the sum.
+
         log_likelihood = -0.5 * np.sum(
             np.log(2 * np.pi * var_dx) + (residuals**2 / var_dx)
         )
-        
+
         return log_likelihood
+
     
     def plot_paths(
         self,

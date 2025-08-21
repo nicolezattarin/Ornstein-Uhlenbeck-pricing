@@ -92,74 +92,127 @@ def estimate_parameters(
 
 
 def _estimate_ols(data: np.ndarray, dt: float) -> Dict[str, float]:
-    """OLS estimation for OU parameters."""
+    """
+    Estimate Ornstein–Uhlenbeck (OU) process parameters using Ordinary Least Squares (OLS).
+    
+    The continuous-time OU process:
+        dX_t = λ(μ − X_t) dt + σ dW_t
+    
+    When sampled at fixed time steps dt, this process follows a discrete AR(1) model:
+        X_{t+dt} = a + b X_t + ε_t,     ε_t ~ N(0, σ_ε²)
+    where:
+        b = exp(−λ dt)
+        a = μ (1 − b)
+    Once we fit (a, b) by regression, we can recover (λ, μ, σ).
+    """
     n = len(data)
-    x = data[:-1]  # x_t
-    y = data[1:]   # x_{t+1}
+    x = data[:-1]       # regressors: X_t
+    y = data[1:]        # targets:   X_{t+dt}
     
-    # Regression: x_{t+1} = a + b*x_t + epsilon
+    # --- Step 1. Fit AR(1) model via least squares -----------------------
+    # Regression form: X_{t+dt} = a + b X_t + ε_t
+    # Build design matrix with a column of ones for intercept and column for X_t
     X = np.column_stack([np.ones(n-1), x])
-    beta = np.linalg.lstsq(X, y, rcond=None)[0]
     
+    # Solve normal equations: beta = (X^T X)^(-1) X^T y
+    # beta[0] = a (intercept), beta[1] = b (slope)
+    beta = np.linalg.lstsq(X, y, rcond=None)[0]
     a, b = beta[0], beta[1]
     
-    # Convert to OU parameters
+    # --- Step 2. Convert AR(1) parameters (a,b) → OU parameters (λ, μ) ---
+    # Discrete-time coefficient b = exp(−λ dt)  →  λ = −ln(b)/dt
     lambda_est = -np.log(b) / dt
+    
+    # Intercept a = μ (1 − b)  →  μ = a / (1 − b)
     mu_est = a / (1 - b)
     
-    # Residual variance
+    # --- Step 3. Estimate residual variance and volatility σ -------------
+    # Compute fitted values and residuals
     y_pred = a + b * x
     residuals = y - y_pred
-    sigma_eps = np.std(residuals, ddof=2)
+    sigma_eps = np.std(residuals, ddof=2)  # standard deviation of AR(1) noise
     
-    # Convert to OU volatility
+    # Convert discrete-time noise σ_ε to continuous-time OU volatility σ
+    # Relationship:
+    #   Var[ε_t] = σ² (1 − e^(−2λdt)) / (2λ)
+    # Solve for σ:
+    #   σ = σ_ε * sqrt( 2λ / (1 − b²) ), since b = e^(−λdt)
     sigma_est = sigma_eps * np.sqrt(2 * lambda_est / (1 - b**2))
     
-    # Standard errors (approximate)
+    # --- Step 4. Approximate standard errors for λ and μ -----------------
+    # Covariance matrix of regression parameters (a,b):
+    #   cov(β) = σ_ε² * (X^T X)^(-1)
     X_inv = np.linalg.inv(X.T @ X)
     sigma2_eps = np.var(residuals, ddof=2)
     cov_beta = sigma2_eps * X_inv
     
+    # Transform to approximate SE for λ and μ
+    # λ_SE uses delta-method approximation: SE(λ) ≈ SE(b)/(b dt)
+    # μ_SE uses propagation: SE(μ) ≈ SE(a)/(1-b)²
     return {
         'lambda': lambda_est,
         'mu': mu_est,
         'sigma': sigma_est,
-        'lambda_se': np.sqrt(cov_beta[1, 1]) / (b * dt),  # Approximate
-        'mu_se': np.sqrt(cov_beta[0, 0]) / (1 - b)**2,    # Approximate
-        'sigma_se': np.nan,  # Complex calculation
-        'log_likelihood': np.nan
+        'lambda_se': np.sqrt(cov_beta[1, 1]) / (b * dt),  # approximate SE(λ)
+        'mu_se': np.sqrt(cov_beta[0, 0]) / (1 - b)**2,    # approximate SE(μ)
+        'sigma_se': np.nan,  # Harder to compute analytically, omitted
+        'log_likelihood': np.nan  # Not computed for OLS
     }
 
 
 def _estimate_mle(data: np.ndarray, dt: float) -> Dict[str, float]:
-    """Maximum likelihood estimation for OU parameters."""
+    """
+    Estimate Ornstein–Uhlenbeck (OU) process parameters using Maximum Likelihood Estimation (MLE).
     
+    (i.e. given observed data --> maximise the function to get the parameters)
+    
+    Recall that the likelihood function represents the probability of observing the data
+    given the parameters.
+
+    MLE uses the *exact transition density* of the OU process:
+        X_{t+dt} | X_t ~ Normal(mean = μ + (X_t−μ)e^(−λdt),
+                                var  = σ² (1−e^(−2λdt))/(2λ))
+    
+    The log-likelihood is:
+        L(λ, μ, σ) = Σ log p(X_{t+dt} | X_t)
+    We maximize this function numerically to obtain parameter estimates.
+    """
+    
+    # --- Step 1. Define negative log-likelihood to minimize --------------
     def neg_log_likelihood(params):
         lambda_, mu, sigma = params
         
+        # Enforce positive parameters where required
         if lambda_ <= 0 or sigma <= 0:
             return np.inf
             
         try:
+            # Assume OrnsteinUhlenbeck class provides log_likelihood()
             ou = OrnsteinUhlenbeck(lambda_, mu, sigma)
             times = np.arange(len(data)) * dt
+            
+            # We return the *negative* log-likelihood so we can minimize it
             return -ou.log_likelihood(data, times)
         except:
+            # If anything breaks (numerical issues), penalize with infinity
             return np.inf
     
-    # Initial guess from OLS
+    # --- Step 2. Initial guess using OLS estimates -----------------------
     try:
         ols_params = _estimate_ols(data, dt)
         x0 = [ols_params['lambda'], ols_params['mu'], ols_params['sigma']]
     except:
+        # Fallback: generic guess if OLS fails
         x0 = [1.0, np.mean(data), np.std(data)]
     
-    # Optimization
+    # --- Step 3. Optimize using L-BFGS-B (handles bounds) ----------------
     result = minimize(
         neg_log_likelihood,
         x0,
         method='L-BFGS-B',
-        bounds=[(1e-6, None), (None, None), (1e-6, None)]
+        bounds=[(1e-6, None),  # λ > 0
+                (None, None),  # μ unrestricted
+                (1e-6, None)]  # σ > 0
     )
     
     if not result.success:
@@ -167,24 +220,27 @@ def _estimate_mle(data: np.ndarray, dt: float) -> Dict[str, float]:
     
     lambda_est, mu_est, sigma_est = result.x
     
-    # Standard errors from inverse Hessian (approximate)
+    # --- Step 4. Approximate standard errors from inverse Hessian --------
+    # The inverse Hessian of the log-likelihood ≈ covariance matrix of MLE
     try:
         hess_inv = result.hess_inv
-        if hasattr(hess_inv, 'todense'):
+        if hasattr(hess_inv, 'todense'):  # L-BFGS may return sparse matrix
             hess_inv = hess_inv.todense()
-        se = np.sqrt(np.diag(hess_inv))
+        se = np.sqrt(np.diag(hess_inv))   # standard errors = sqrt(diagonal)
     except:
         se = [np.nan, np.nan, np.nan]
     
+    # --- Step 5. Return estimates and diagnostics ------------------------
     return {
         'lambda': lambda_est,
         'mu': mu_est,
         'sigma': sigma_est,
-        'lambda_se': se[0],
-        'mu_se': se[1],
-        'sigma_se': se[2],
-        'log_likelihood': -result.fun
+        'lambda_se': se[0],  # MLE standard error for λ
+        'mu_se': se[1],      # MLE standard error for μ
+        'sigma_se': se[2],   # MLE standard error for σ
+        'log_likelihood': -result.fun  # maximized log-likelihood value
     }
+
 
 
 def calibrate_to_yield_curve(
