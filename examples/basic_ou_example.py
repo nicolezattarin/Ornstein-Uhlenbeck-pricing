@@ -10,6 +10,9 @@ This script demonstrates:
 
 import numpy as np
 import matplotlib.pyplot as plt
+import sys
+sys.path.append('/Users/zattacole/Documents/GitHub/Ornstein-Uhlenbeck-pricing/')  # Adjust path to import from ou_pricing module
+sys.path.append('../')  # Adjust path to import from ou_pricing module
 from ou_pricing import OrnsteinUhlenbeck, simulate_paths, estimate_parameters
 
 def main():
@@ -42,7 +45,7 @@ def main():
     print(f"Number of paths: {n_paths}\n")
     
     # Simulate paths
-    times, paths = ou.simulate(T, n_steps, x0, n_paths, random_state=42)
+    paths, times = ou.simulate(T, n_steps, x0, n_paths, random_state=42)
     
     # Calculate theoretical properties
     final_time = T
@@ -65,12 +68,7 @@ def main():
     print(f"Sample variance at t={final_time}: {empirical_var:.4f}")
     print(f"Difference in means: {abs(theoretical_mean - empirical_mean):.4f}")
     print(f"Difference in variances: {abs(theoretical_var - empirical_var):.4f}")
-    
-    # Plot results
-    fig = ou.plot_paths(times, paths, title="OU Process Simulation Example")
-    # plt.show()  # Commented out for headless environment
-    print("Plot generated successfully (would show in GUI environment)")
-    plt.close(fig)  # Close to save memory
+
     
     # Parameter estimation example
     print("\n=== Parameter Estimation Example ===")

@@ -4,7 +4,7 @@ Core Ornstein-Uhlenbeck process implementation.
 This module provides the fundamental OrnsteinUhlenbeck class for simulating
 and analyzing mean-reverting stochastic processes.
 """
-
+import pandas as pd
 import numpy as np
 from scipy import stats
 from typing import Optional, Tuple, Union
@@ -70,16 +70,15 @@ class OrnsteinUhlenbeck:
         random_state : int, optional
             Random seed for reproducibility
             
-        Returns
-        -------
-        times : np.ndarray
-            Time points
-        paths : np.ndarray
-            Simulated paths, shape (n_steps+1, n_paths)
+
         """
         if random_state is not None:
             np.random.seed(random_state)
-            
+
+        # n_paths and n_steps must be integers
+        if not isinstance(n_paths, int) or not isinstance(n_steps, int):
+            raise ValueError("n_paths and n_steps must be integers")
+
         dt = T / n_steps
         times = np.linspace(0, T, n_steps + 1)
         
@@ -101,9 +100,9 @@ class OrnsteinUhlenbeck:
                 (paths[i] - self.mu) * exp_lambda_dt +
                 sigma_coeff * dW[i]
             )
-            
-        return times, paths
-    
+
+        return paths, times
+
     def mean(self, t: Union[float, np.ndarray], x0: float = 0.0) -> Union[float, np.ndarray]:
         """
         Theoretical mean at time t given initial condition.
@@ -119,13 +118,20 @@ class OrnsteinUhlenbeck:
         -------
         mean : float or np.ndarray
             Theoretical mean at time t
+
+
+        if original mean is 0
+        theoretical mean is x_0 exp(-lambda*t)
         """
         return self.mu + (x0 - self.mu) * np.exp(-self.lambda_ * t)
     
     def variance(self, t: Union[float, np.ndarray]) -> Union[float, np.ndarray]:
         """
         Theoretical variance at time t.
-        
+        in the base case (discussed in the theoretical section)
+
+        sigma^2 / (2 * lambda) * (1 - exp(-2 * lambda * t))
+
         Parameters
         ----------
         t : float or array_like
@@ -135,17 +141,20 @@ class OrnsteinUhlenbeck:
         -------
         variance : float or np.ndarray
             Theoretical variance at time t
+
         """
         return (self.sigma**2 / (2 * self.lambda_)) * (1 - np.exp(-2 * self.lambda_ * t))
     
     def stationary_variance(self) -> float:
         """
-        Stationary variance of the process.
+        Stationary variance of the process. Independent from time.
         
         Returns
         -------
         variance : float
             Stationary variance
+
+        i
         """
         return self.sigma**2 / (2 * self.lambda_)
     
@@ -164,7 +173,8 @@ class OrnsteinUhlenbeck:
             Autocorrelation at lag tau
         """
         return np.exp(-self.lambda_ * np.abs(tau))
-    
+
+
     def density(self, x: np.ndarray, t: float, x0: float = 0.0) -> np.ndarray:
         """
         Probability density function at time t.
@@ -258,18 +268,18 @@ class OrnsteinUhlenbeck:
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=figsize)
         
         # Plot paths
-        if paths.shape[1] <= 10:
+        if paths.shape[1] <= 20:
             # Plot all paths if few
             for i in range(paths.shape[1]):
                 ax1.plot(times, paths[:, i], alpha=0.7, linewidth=0.8)
         else:
             # Plot subset if many paths
-            for i in range(min(10, paths.shape[1])):
+            for i in range(min(20, paths.shape[1])):
                 ax1.plot(times, paths[:, i], alpha=0.5, linewidth=0.5)
         
         # Add theoretical mean
-        ax1.plot(times, self.mean(times, paths[0, 0]), 'r--', linewidth=2, label='Theoretical mean')
-        ax1.axhline(y=self.mu, color='k', linestyle=':', alpha=0.5, label='Long-term mean')
+        ax1.plot(times, self.mean(times, paths[0, 0]), 'r--', linewidth=3, label='Theoretical mean')
+        ax1.axhline(y=self.mu, color='k', linestyle=':', alpha=1, label='Long-term mean', linewidth=3)
         ax1.set_xlabel('Time')
         ax1.set_ylabel('Value')
         ax1.set_title('OU Process Paths')
@@ -279,12 +289,12 @@ class OrnsteinUhlenbeck:
         # Plot final distribution vs theoretical
         if paths.shape[1] > 1:
             final_values = paths[-1, :]
-            ax2.hist(final_values, bins=30, density=True, alpha=0.7, color='skyblue', edgecolor='black')
+            ax2.hist(final_values, bins=30, density=True, alpha=0.7, color='cornflowerblue', edgecolor='black')
             
             # Theoretical density at final time
             x_range = np.linspace(final_values.min(), final_values.max(), 100)
             theoretical_density = self.density(x_range, times[-1], paths[0, 0])
-            ax2.plot(x_range, theoretical_density, 'r-', linewidth=2, label='Theoretical')
+            ax2.plot(x_range, theoretical_density, 'r-', linewidth=3, label='Theoretical')
             ax2.set_xlabel('Final Value')
             ax2.set_ylabel('Density')
             ax2.set_title('Final Distribution')
@@ -295,7 +305,7 @@ class OrnsteinUhlenbeck:
             fig.suptitle(title)
         
         plt.tight_layout()
-        return fig
+        fig.show()
     
     def __repr__(self) -> str:
         return f"OrnsteinUhlenbeck(λ={self.lambda_:.3f}, μ={self.mu:.3f}, σ={self.sigma:.3f})"
