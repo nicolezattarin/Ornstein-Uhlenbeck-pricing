@@ -1,5 +1,6 @@
-## Background: Langevin and Fokker–Planck equations
 
+  
+## Background: Langevin and Fokker–Planck equations
 ### What is a Langevin equation?
 A **Langevin equation** describes the dynamics of a system subject to both deterministic forces and random fluctuations.  
 It is written as a **stochastic differential equation (SDE)** of the form
