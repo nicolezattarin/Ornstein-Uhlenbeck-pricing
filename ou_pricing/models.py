@@ -311,7 +311,13 @@ class VolatilityModel:
     
     Models volatility as:
     dσ²_t = κ(θ - σ²_t)dt + ξ√σ²_t dW_t
-    
+
+    where 
+    - dt is the time increment
+    - σ²_t is the instantaneous variance
+    - ξ is the volatility of volatility
+    - dW_t is a Wiener process (Brownian motion)
+
     This is a square-root process that ensures volatility stays positive.
     """
     
