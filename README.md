@@ -1,6 +1,4 @@
 
-<details>
-  <summary>Theoretical background</summary>
   
 ## Background: Langevin and Fokker–Planck equations
 ### What is a Langevin equation?
@@ -255,4 +253,3 @@ The OU process is widely used to model **price spreads** between pairs of correl
 - **Fokker–Planck methods** can compute the **probability distribution** of mean-reverting variables at future times.  
 - This is useful for:  
   - Calculating **default probabilities**.
-<details>
