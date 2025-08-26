@@ -309,9 +309,59 @@ class OptionPricer:
 class RiskMetrics:
     """
     Risk management utilities for mean-reverting processes.
+
+    This class provides tools for calculating risk metrics such as Value at Risk (VaR),
+    Expected Shortfall (ES), and portfolio-level VaR for assets that follow a mean-reverting 
+    stochastic process, specifically the Ornstein-Uhlenbeck (OU) process.
+
+    Theoretical Background:
+    -----------------------
+    1. Ornstein-Uhlenbeck (OU) Process:
+       - The OU process is a continuous-time stochastic process that exhibits mean reversion.
+       - Dynamics: dX_t = λ(μ - X_t) dt + σ dW_t
+           where:
+             λ   : speed of mean reversion
+             μ   : long-term mean level
+             σ   : volatility of the process
+             W_t : standard Brownian motion
+       - Rationale: Many financial variables, such as interest rates, volatility, or spreads,
+         tend to revert to a long-term average rather than drift indefinitely. The OU process 
+         captures this behavior, making it more realistic for risk modeling than a simple 
+         Geometric Brownian Motion in these cases.
+
+    2. Value at Risk (VaR):
+       - VaR at a confidence level α represents the worst expected loss over a given time 
+         horizon that will not be exceeded with probability 1 - α.
+       - For mean-reverting assets, VaR is estimated by Monte Carlo simulation of the OU 
+         process to account for the stochastic evolution of the asset value.
+       - Expected Shortfall (Conditional VaR) complements VaR by averaging losses that exceed 
+         the VaR threshold, providing information on the tail risk.
+
+    3. Portfolio VaR:
+       - For a portfolio of correlated mean-reverting assets, portfolio VaR accounts for:
+           a) Individual asset volatilities over the horizon, derived from OU parameters.
+           b) Correlation between assets, which affects diversification benefits.
+       - The portfolio volatility is computed using the variance-covariance matrix, then scaled 
+         by the positions to obtain a portfolio-level VaR.
+       - Diversification benefit quantifies the reduction in risk due to imperfect correlations 
+         among assets, i.e., the difference between the sum of individual VaRs and the portfolio VaR.
+
+    Reasoning Behind Usage:
+    -----------------------
+    - Using OU-based VaR allows capturing realistic dynamics for assets that revert to a long-term mean.
+    - Monte Carlo simulations provide a flexible approach to estimate risk metrics under 
+      non-linear and non-normal distributions induced by mean-reversion.
+    - Portfolio-level computations using correlations ensure that risk aggregation reflects
+      diversification effects, which is crucial for risk management and regulatory reporting.
+
+    References:
+    -----------
+    - Hull, J.C., "Options, Futures, and Other Derivatives", Chapter on Interest Rate Models.
+    - Glasserman, P., "Monte Carlo Methods in Financial Engineering".
+    - Jorion, P., "Value at Risk: The New Benchmark for Managing Financial Risk".
     """
-    
-    @staticmethod
+
+    @staticmethod 
     def value_at_risk(
         current_value: float,
         ou_params: Dict[str, float],
@@ -321,7 +371,7 @@ class RiskMetrics:
     ) -> Dict[str, float]:
         """
         Calculate Value at Risk for a mean-reverting process.
-        
+
         Parameters
         ----------
         current_value : float
@@ -334,31 +384,47 @@ class RiskMetrics:
             Confidence level (e.g., 0.05 for 5% VaR)
         n_simulations : int, default=10000
             Number of Monte Carlo simulations
-            
+
         Returns
         -------
         risk_metrics : dict
             Dictionary with VaR, Expected Shortfall, and other metrics
+
+        Notes
+        -----
+        The PnL is computed as `final_values - current_value` for each Monte Carlo path. 
+        This is because:
+
+        1. `final_values` represents the simulated asset values at the end of the time horizon.
+        2. Subtracting `current_value` gives the profit or loss (PnL) for each path:
+            PnL = X_T - X_0
+        where X_0 is the current value and X_T is the simulated future value.
+        3. This produces a distribution of potential gains and losses.
+        4. Risk metrics (VaR, Expected Shortfall, Max Loss) are calculated from this PnL distribution,
+        ensuring that the reported risk reflects **actual potential financial loss**, not raw asset prices.
+        5. Using Monte Carlo simulation allows capturing the stochastic and mean-reverting nature
+        of the OU process, providing realistic estimates of extreme losses.
         """
         from .ou_process import OrnsteinUhlenbeck
-        
+
         model = OrnsteinUhlenbeck(ou_params['lambda'], ou_params['mu'], ou_params['sigma'])
-        
+
         # Simulate final values
-        _, paths = model.simulate(
+        paths, _ = model.simulate(
             T=time_horizon,
             n_steps=1,
             x0=current_value,
             n_paths=n_simulations
         )
-        
+
+        # Compute profit and loss (PnL) for each simulated path
         final_values = paths[-1, :]
-        pnl = final_values - current_value
-        
+        pnl = final_values - current_value  # PnL = final simulated value - current value
+
         # Calculate risk metrics
         var = np.percentile(pnl, confidence_level * 100)
         expected_shortfall = pnl[pnl <= var].mean()
-        
+
         return {
             'VaR': -var,  # Negative for loss
             'Expected_Shortfall': -expected_shortfall,
@@ -367,7 +433,8 @@ class RiskMetrics:
             'Mean_PnL': pnl.mean(),
             'Volatility_PnL': pnl.std()
         }
-    
+
+        
     @staticmethod
     def portfolio_var(
         positions: np.ndarray,
