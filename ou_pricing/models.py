@@ -48,20 +48,32 @@ class VasicekModel(OrnsteinUhlenbeck):
     ) -> float:
         """
         Price of a zero-coupon bond under the Vasicek model.
-        
+
+        The Vasicek short rate model follows:
+            dr_t = κ(θ − r_t)dt + σ dW_t
+
+        Under this model, the price of a zero-coupon bond with maturity T is:
+            P(0,T) = A(T) * exp(−B(T) * r0)
+
+        where
+            B(T) = (1 − exp(−κT)) / κ
+
+            A(T) = exp( (θ − σ²/(2κ²)) * (B(T) − T)
+                    − (σ²/(4κ)) * B(T)² )
+
         Parameters
         ----------
         r0 : float
-            Current short rate
+            Current short rate.
         T : float
-            Time to maturity
+            Time to maturity.
         face_value : float, default=1.0
-            Face value of the bond
+            Face value of the bond.
             
         Returns
         -------
         price : float
-            Bond price
+            Bond price at time 0.
         """
         B_T = (1 - np.exp(-self.kappa * T)) / self.kappa
         A_T = np.exp(
@@ -70,10 +82,17 @@ class VasicekModel(OrnsteinUhlenbeck):
         )
         
         return face_value * A_T * np.exp(-B_T * r0)
-    
+
+        
     def bond_yield(self, r0: float, T: float) -> float:
         """
         Yield to maturity of a zero-coupon bond.
+        
+        For a zero-coupon bond with price P(0,T), the yield to maturity y(T) is:
+        
+        y(T) = -ln(P(0,T)) / T
+        
+        Where P(0,T) is calculated using the Vasicek model formula.
         
         Parameters
         ----------
@@ -81,11 +100,11 @@ class VasicekModel(OrnsteinUhlenbeck):
             Current short rate
         T : float
             Time to maturity
-            
+                
         Returns
         -------
         yield : float
-            Yield to maturity
+            Yield to maturity (continuously compounded)
         """
         price = self.zero_coupon_bond_price(r0, T)
         return -np.log(price) / T
@@ -148,9 +167,10 @@ class VasicekModel(OrnsteinUhlenbeck):
         bond_prices : np.ndarray
             Corresponding bond prices
         """
-        times, rates = self.simulate(T, n_steps, r0, n_paths, random_state)
-        
-        # Calculate bond prices at each time point
+        # rates can be simulated as a OU process
+        rates, times = self.simulate(T, n_steps, r0, n_paths, random_state)
+
+        # Calculate bond prices at each time point for each path
         bond_prices = np.zeros_like(rates)
         for i, t in enumerate(times):
             remaining_maturity = max(0, bond_maturity - t)
@@ -372,8 +392,8 @@ class VolatilityModel:
                 variance_paths[i] + drift * dt + diffusion * dW,
                 0.0  # Absorbing barrier at zero
             )
-            
-        return times, variance_paths
-    
+
+        return variance_paths, times
+
     def __repr__(self) -> str:
         return f"VolatilityModel(κ={self.kappa:.3f}, θ={self.theta:.3f}, ξ={self.xi:.3f})"

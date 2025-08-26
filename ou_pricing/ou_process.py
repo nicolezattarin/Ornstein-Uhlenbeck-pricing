@@ -47,6 +47,7 @@ class OrnsteinUhlenbeck:
         self.sigma = sigma
     
     def simulate(
+
         self,
         T: float,
         n_steps: int,
@@ -55,21 +56,31 @@ class OrnsteinUhlenbeck:
         random_state: Optional[int] = None
     ) -> Tuple[np.ndarray, np.ndarray]:
         """
-        Simulate paths of the OU process.
+        This method generates sample paths of the Ornstein-Uhlenbeck process described by:
+        dX_t = λ(μ - X_t)dt + σdW_t
         
-        Parameters
-        ----------
-        T : float
-            Time horizon
-        n_steps : int
-            Number of time steps
-        x0 : float, default=0.0
-            Initial value
-        n_paths : int, default=1
-            Number of paths to simulate
-        random_state : int, optional
-            Random seed for reproducibility
-            
+        Where:
+        - X_t is the process value at time t
+        - μ is the long-term mean (theta)
+        - λ is the mean reversion rate
+        - σ is the volatility 
+        - W_t is a standard Wiener process
+        The simulation uses the exact solution for discrete time steps:
+        X_{t+Δt} = μ + (X_t - μ)e^{-λΔt} + σ√[(1 - e^{-2λΔt})/(2λ)]Z
+        Where Z is a standard normal random variable.
+
+        
+        Returns
+        -------
+        paths : ndarray of shape (n_steps+1, n_paths)
+            Simulated paths of the process
+        times : ndarray of shape (n_steps+1,)
+            Time points corresponding to the simulated values
+        Raises
+        ------
+        ValueError
+            If n_paths or n_steps are not integers
+        
 
         """
         if random_state is not None:
