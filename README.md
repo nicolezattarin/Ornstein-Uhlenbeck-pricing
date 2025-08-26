@@ -1,5 +1,8 @@
-## Background: Langevin and Fokker–Planck equations
 
+<details>
+  <summary>Theoretical background</summary>
+  
+## Background: Langevin and Fokker–Planck equations
 ### What is a Langevin equation?
 A **Langevin equation** describes the dynamics of a system subject to both deterministic forces and random fluctuations.  
 It is written as a **stochastic differential equation (SDE)** of the form
@@ -252,3 +255,4 @@ The OU process is widely used to model **price spreads** between pairs of correl
 - **Fokker–Planck methods** can compute the **probability distribution** of mean-reverting variables at future times.  
 - This is useful for:  
   - Calculating **default probabilities**.
+<details>
