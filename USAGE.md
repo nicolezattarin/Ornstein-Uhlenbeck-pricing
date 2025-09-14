@@ -25,7 +25,7 @@ Interest rate modeling with zero-coupon bond pricing, yield curve generation, an
 
 In the following example we create a Vasicek model with parameters `κ=0.3` (mean reversion speed), `θ=0.05` (long-term interest rate (5%)), `σ=0.01` (volatility (1%)) and simulate a 20-year zero-coupon bond given an initial short rate of `r_0=0.03`. 
 
-<img src="/imgs/OU_Vasicek_si.png" alt="Vasicek Bond Price" width="800"/>
+<img src="/imgs/OU_Vasicek_sim.png" alt="Vasicek Bond Price" width="800"/>
 
 
 
