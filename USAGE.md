@@ -1,9 +1,5 @@
 # Ornstein-Uhlenbeck Pricing Package
 
-A comprehensive Python implementation of the Ornstein-Uhlenbeck process for quantitative finance applications.
-
-## Overview
-
 This package offers tools for simulating, analyzing, and valuing financial instruments driven by mean-reverting stochastic processes. At its core is the Ornstein-Uhlenbeck (OU) process, a key model in quantitative finance used to represent mean-reverting behaviors commonly observed in interest rates, commodity prices, and volatility.
 ## Features
 
@@ -24,8 +20,16 @@ Moreover, we studied the time needed for the mean of the process to reach half o
 
 <img src="/imgs/OUdecayLaw.png" alt="Half-life vs Lambda" width="800"/>
 
-### Financial Models
-- **Vasicek Model** (`ou_pricing.VasicekModel`): Interest rate modeling with zero-coupon bond pricing
+### Vasicek Model
+Interest rate modeling with zero-coupon bond pricing, yield curve generation, and coupon bond pricing.
+
+In the following example we create a Vasicek model with parameters `κ=0.3` (mean reversion speed), `θ=0.05` (long-term interest rate (5%)), `σ=0.01` (volatility (1%)) and simulate a 20-year zero-coupon bond given an initial short rate of `r_0=0.03`. 
+
+<img src="/imgs/OU_Vasicek_si.png" alt="Vasicek Bond Price" width="800"/>
+
+
+
+### Commodity Model
 - **Commodity Model** (`ou_pricing.CommodityModel`): Mean-reverting commodity price dynamics with futures pricing
 - **Volatility Model** (`ou_pricing.VolatilityModel`): Square-root diffusion for stochastic volatility
 

@@ -160,7 +160,7 @@ $$
 Stationary solution:
 
 $$
-\pi(x)=\sqrt{\frac{k}{2\pi k_B T}}\exp\!\Big(-\frac{k x^2}{2k_B T}\Big).
+\pi(x)=\sqrt{\frac{k}{2\pi k_B T}}\exp\\Big(-\frac{k x^2}{2k_B T}\Big).
 $$
 
 
