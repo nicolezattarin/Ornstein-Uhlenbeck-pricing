@@ -44,28 +44,15 @@ pip install -e .
 pip install -r requirements-dev.txt
 ```
 
-## Quick Start
+## Results
 
 ### Basic OU Process Simulation
 
-```python
-import numpy as np
-from ou_pricing import OrnsteinUhlenbeck
+Basic simulation and analysis of an OU process can be found in `examples/basic_ou_example.py` and analysis is included in the corresponding Jupyter notebook `notebooks/OU_Process_Analysis.ipynb`.
 
-# Create OU process: dx_t = -λ(x_t - μ)dt + σ dW_t
-ou = OrnsteinUhlenbeck(lambda_=0.5, mu=2.0, sigma=0.3)
+In the following figure we simulate 500 paths of an OU process with parameters `λ=0.5`, `μ=2.0`, `σ=0.3` over a time horizon of 10 time units with 1000 steps. The plot shows the mean-reverting behavior of the paths towards the long-term mean, alongside with the distribution and variance over time.
 
-# Simulate paths
-times, paths = ou.simulate(T=10.0, n_steps=1000, x0=0.0, n_paths=100)
-
-# Analyze properties
-print(f"Long-term mean: {ou.mu}")
-print(f"Stationary variance: {ou.stationary_variance():.4f}")
-print(f"Half-life: {np.log(2)/ou.lambda_:.2f}")
-
-# Plot results
-fig = ou.plot_paths(times, paths)
-```
+<img src="/Users/zattacole/Documents/GitHub/Ornstein-Uhlenbeck-pricing/imgs/basicOUprocess.png" alt="OU Process Simulation" width="600"/>
 
 ### Interest Rate Modeling (Vasicek)
 
