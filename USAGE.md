@@ -54,6 +54,10 @@ In the following figure we simulate 500 paths of an OU process with parameters `
 
 <img src="/imgs/basicOUprocess.png" alt="OU Process Simulation" width="800"/>
 
+Moreover, we studied the time needed for the mean of the process to reach half of the distance to the long-term mean (half-life) for different values of `λ`. The results confirm the theoretical relationship between half-life and `λ`, given by `ln(2)/λ`.
+
+<img src="/imgs/OUdecayLaw.png" alt="Half-life vs Lambda" width="600"/>
+
 ### Interest Rate Modeling (Vasicek)
 
 ```python
