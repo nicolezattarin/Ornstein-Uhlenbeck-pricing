@@ -7,10 +7,22 @@ A comprehensive Python implementation of the Ornstein-Uhlenbeck process for quan
 This package offers tools for simulating, analyzing, and valuing financial instruments driven by mean-reverting stochastic processes. At its core is the Ornstein-Uhlenbeck (OU) process, a key model in quantitative finance used to represent mean-reverting behaviors commonly observed in interest rates, commodity prices, and volatility.
 ## Features
 
-### Core OU Process (`ou_pricing.OrnsteinUhlenbeck`)
+### Core OU Process
 - Exact simulation using analytical solutions
 - Theoretical statistical properties and PDFs
 - Parameter estimation (MLE and OLS)
+
+#### Simulation and Analysis
+
+Basic simulation and analysis of an OU process can be found in `examples/basic_ou_example.py` and analysis is included in the corresponding Jupyter notebook `notebooks/OU_Process_Analysis.ipynb`.
+
+In the following figure we simulate 500 paths of an OU process with parameters `λ=0.5`, `μ=2.0`, `σ=0.3` over a time horizon of 10 time units with 1000 steps. The plot shows the mean-reverting behavior of the paths towards the long-term mean, alongside with the distribution and variance over time.
+
+<img src="/imgs/basicOUprocess.png" alt="OU Process Simulation" width="800"/>
+
+Moreover, we studied the time needed for the mean of the process to reach half of the distance to the long-term mean (half-life) for different values of `λ`. The results confirm the theoretical relationship between half-life and `λ`, given by `ln(2)/λ`.
+
+<img src="/imgs/OUdecayLaw.png" alt="Half-life vs Lambda" width="800"/>
 
 ### Financial Models
 - **Vasicek Model** (`ou_pricing.VasicekModel`): Interest rate modeling with zero-coupon bond pricing
@@ -38,19 +50,6 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-## Results
-
-### Basic OU Process Simulation
-
-Basic simulation and analysis of an OU process can be found in `examples/basic_ou_example.py` and analysis is included in the corresponding Jupyter notebook `notebooks/OU_Process_Analysis.ipynb`.
-
-In the following figure we simulate 500 paths of an OU process with parameters `λ=0.5`, `μ=2.0`, `σ=0.3` over a time horizon of 10 time units with 1000 steps. The plot shows the mean-reverting behavior of the paths towards the long-term mean, alongside with the distribution and variance over time.
-
-<img src="/imgs/basicOUprocess.png" alt="OU Process Simulation" width="800"/>
-
-Moreover, we studied the time needed for the mean of the process to reach half of the distance to the long-term mean (half-life) for different values of `λ`. The results confirm the theoretical relationship between half-life and `λ`, given by `ln(2)/λ`.
-
-<img src="/imgs/OUdecayLaw.png" alt="Half-life vs Lambda" width="800"/>
 
 ### Interest Rate Modeling (Vasicek)
 
