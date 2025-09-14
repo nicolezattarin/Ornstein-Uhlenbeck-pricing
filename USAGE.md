@@ -31,7 +31,7 @@ Moreover, we generate the yield curve for maturities from 1 to 30 years with dif
 
 The first plot shows the yield curves for a fixed kappa of 0.1%:
 
-<img src="/imgs/vasicek_kappa1.png" alt="Vasicek Yield Curve kappa=0.1%" width="800"/>
+<img src="/imgs/vasicek_kappa01.png" alt="Vasicek Yield Curve kappa=0.1%" width="800"/>
 
 The second plot shows the yield curves for a fixed kappa of 1%:
 
