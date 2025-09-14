@@ -30,10 +30,12 @@ In the following example we create a Vasicek model with parameters `κ=0.3` (mea
 Moreover, we generate the yield curve for maturities from 1 to 30 years with different parameter sets, illustrating the impact of mean reversion speed and volatility on the yield curve shape.
 
 The first plot shows the yield curves for a fixed kappa of 0.1%:
+
 <img src="/imgs/vasicek_kappa1.png" alt="Vasicek Yield Curve kappa=0.1%" width="800"/>
 
 The second plot shows the yield curves for a fixed kappa of 1%:
-<img src="/imgs/vasicek_kappa3.png" alt="Vasicek Yield Curve kappa=1%" width="800"/>
+
+<img src="/imgs/vasicek_kappa1.png" alt="Vasicek Yield Curve kappa=1%" width="800"/>
 
 
 ### Commodity Model
