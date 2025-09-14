@@ -4,16 +4,13 @@ A comprehensive Python implementation of the Ornstein-Uhlenbeck process for quan
 
 ## Overview
 
-This package provides tools for simulating, analyzing, and pricing financial instruments based on mean-reverting stochastic processes. The Ornstein-Uhlenbeck (OU) process is fundamental in quantitative finance for modeling phenomena that exhibit mean reversion, such as interest rates, commodity prices, and volatility.
-
+This package offers tools for simulating, analyzing, and valuing financial instruments driven by mean-reverting stochastic processes. At its core is the Ornstein-Uhlenbeck (OU) process, a key model in quantitative finance used to represent mean-reverting behaviors commonly observed in interest rates, commodity prices, and volatility.
 ## Features
 
 ### Core OU Process (`ou_pricing.OrnsteinUhlenbeck`)
 - Exact simulation using analytical solutions
-- Theoretical statistical properties (mean, variance, autocorrelation)
-- Probability density functions
+- Theoretical statistical properties and PDFs
 - Parameter estimation (MLE and OLS)
-- Comprehensive plotting and diagnostic tools
 
 ### Financial Models
 - **Vasicek Model** (`ou_pricing.VasicekModel`): Interest rate modeling with zero-coupon bond pricing
@@ -39,9 +36,6 @@ git clone https://github.com/nicolezattarin/Ornstein-Uhlenbeck-pricing.git
 cd Ornstein-Uhlenbeck-pricing
 pip install -r requirements.txt
 pip install -e .
-
-# For development
-pip install -r requirements-dev.txt
 ```
 
 ## Results
@@ -56,7 +50,7 @@ In the following figure we simulate 500 paths of an OU process with parameters `
 
 Moreover, we studied the time needed for the mean of the process to reach half of the distance to the long-term mean (half-life) for different values of `λ`. The results confirm the theoretical relationship between half-life and `λ`, given by `ln(2)/λ`.
 
-<img src="/imgs/OUdecayLaw.png" alt="Half-life vs Lambda" width="600"/>
+<img src="/imgs/OUdecayLaw.png" alt="Half-life vs Lambda" width="800"/>
 
 ### Interest Rate Modeling (Vasicek)
 
@@ -198,57 +192,3 @@ Futures price:
 ```
 F(t,T) = θ + (S_t - θ)exp(-κ(T-t))
 ```
-
-## Testing
-
-Run the test suite:
-```bash
-pytest tests/ -v
-```
-
-## API Reference
-
-### Core Classes
-
-- `OrnsteinUhlenbeck`: Main OU process implementation
-- `VasicekModel`: Interest rate modeling (inherits from OU)  
-- `CommodityModel`: Commodity price modeling (inherits from OU)
-- `VolatilityModel`: Stochastic volatility modeling
-
-### Pricing Utilities
-
-- `BondPricer`: Bond pricing under mean-reverting rates
-- `OptionPricer`: Option pricing approximations
-- `RiskMetrics`: Risk management and VaR calculation
-
-### Utility Functions
-
-- `simulate_paths()`: Convenience function for simulation
-- `estimate_parameters()`: Parameter estimation from data
-- `analyze_mean_reversion()`: Comprehensive mean reversion analysis
-- `calibrate_to_yield_curve()`: Yield curve calibration
-- `plot_diagnostics()`: Diagnostic plotting
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes and add tests
-4. Run tests (`pytest tests/`)
-5. Commit your changes (`git commit -m 'Add amazing feature'`)
-6. Push to the branch (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## References
-
-1. Uhlenbeck, G. E., & Ornstein, L. S. (1930). On the theory of the Brownian motion. Physical review, 36(5), 823-841.
-
-2. Vasicek, O. (1977). An equilibrium characterization of the term structure. Journal of financial economics, 5(2), 177-188.
-
-3. Shreve, S. E. (2004). Stochastic calculus for finance II: Continuous-time models. Springer.
-
-4. Brigo, D., & Mercurio, F. (2006). Interest rate models-theory and practice: with smile, inflation and credit. Springer Science & Business Media.
