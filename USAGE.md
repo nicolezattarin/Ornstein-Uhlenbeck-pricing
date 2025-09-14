@@ -52,7 +52,7 @@ Basic simulation and analysis of an OU process can be found in `examples/basic_o
 
 In the following figure we simulate 500 paths of an OU process with parameters `λ=0.5`, `μ=2.0`, `σ=0.3` over a time horizon of 10 time units with 1000 steps. The plot shows the mean-reverting behavior of the paths towards the long-term mean, alongside with the distribution and variance over time.
 
-<img src="/Users/zattacole/Documents/GitHub/Ornstein-Uhlenbeck-pricing/imgs/basicOUprocess.png" alt="OU Process Simulation" width="600"/>
+<img src="/imgs/basicOUprocess.png" alt="OU Process Simulation" width="600"/>
 
 ### Interest Rate Modeling (Vasicek)
 
