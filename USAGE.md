@@ -27,6 +27,13 @@ In the following example we create a Vasicek model with parameters `κ=0.3` (mea
 
 <img src="/imgs/OU_Vasicek_sim.png" alt="Vasicek Bond Price" width="800"/>
 
+Moreover, we generate the yield curve for maturities from 1 to 30 years with different parameter sets, illustrating the impact of mean reversion speed and volatility on the yield curve shape.
+
+The first plot shows the yield curves for a fixed kappa of 0.1%:
+<img src="/imgs/vasicek_kappa1.png" alt="Vasicek Yield Curve kappa=0.1%" width="800"/>
+
+The second plot shows the yield curves for a fixed kappa of 1%:
+<img src="/imgs/vasicek_kappa3.png" alt="Vasicek Yield Curve kappa=1%" width="800"/>
 
 
 ### Commodity Model
@@ -146,52 +153,4 @@ Run examples with:
 python examples/basic_ou_example.py
 python examples/vasicek_example.py
 python examples/commodity_example.py
-```
-
-## Mathematical Background
-
-### The Ornstein-Uhlenbeck Process
-
-The OU process is defined by the stochastic differential equation:
-
-```
-dx_t = -λ(x_t - μ)dt + σ dW_t
-```
-
-Where:
-- `λ > 0`: Mean reversion speed
-- `μ`: Long-term mean (equilibrium level)  
-- `σ > 0`: Volatility
-- `W_t`: Standard Wiener process
-
-#### Key Properties
-
-- **Mean**: `E[x_t] = μ + (x_0 - μ)exp(-λt)`
-- **Variance**: `Var[x_t] = (σ²/2λ)[1 - exp(-2λt)]`
-- **Stationary Variance**: `σ²/(2λ)`
-- **Autocorrelation**: `ρ(τ) = exp(-λ|τ|)`
-- **Half-life**: `ln(2)/λ`
-
-### Financial Applications
-
-#### Vasicek Interest Rate Model
-```
-dr_t = κ(θ - r_t)dt + σ dW_t
-```
-
-Zero-coupon bond price:
-```
-P(t,T) = A(t,T) exp(-B(t,T) r_t)
-```
-
-Where `B(t,T) = [1-exp(-κ(T-t))]/κ` and `A(t,T)` involves the risk-neutral drift adjustment.
-
-#### Mean-Reverting Commodity Prices
-```
-dS_t = κ(θ - S_t)dt + σ dW_t  
-```
-
-Futures price:
-```
-F(t,T) = θ + (S_t - θ)exp(-κ(T-t))
 ```
