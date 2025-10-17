@@ -8,6 +8,9 @@ This package offers tools for simulating, analyzing, and valuing financial instr
 - Theoretical statistical properties and PDFs
 - Parameter estimation (MLE and OLS)
 
+
+
+
 #### Simulation and Analysis
 
 Basic simulation and analysis of an OU process can be found in `examples/basic_ou_example.py` and analysis is included in the corresponding Jupyter notebook `notebooks/OU_Process_Analysis.ipynb`.
@@ -19,6 +22,26 @@ In the following figure we simulate 500 paths of an OU process with parameters `
 Moreover, we studied the time needed for the mean of the process to reach half of the distance to the long-term mean (half-life) for different values of `λ`. The results confirm the theoretical relationship between half-life and `λ`, given by `ln(2)/λ`.
 
 <img src="/imgs/OUdecayLaw.png" alt="Half-life vs Lambda" width="800"/>
+
+
+#### Parameter Estimation
+
+```python
+from ou_pricing import estimate_parameters, analyze_mean_reversion
+
+# Estimate parameters from data
+dt = 1/252  # Daily data
+estimated = estimate_parameters(price_data, dt, method='mle')
+
+print(f"Mean reversion speed: {estimated['lambda']:.3f}")
+print(f"Long-term mean: {estimated['mu']:.3f}")
+print(f"Volatility: {estimated['sigma']:.3f}")
+
+# Comprehensive analysis
+analysis = analyze_mean_reversion(price_data, dt)
+print(f"Half-life: {analysis['half_life']:.2f} days")
+print(f"Is mean-reverting: {analysis['is_mean_reverting']}")
+```
 
 ### Vasicek Model
 
@@ -72,32 +95,7 @@ The second plot shows the yield curves for a fixed kappa of 1%:
 
 ## Installation
 
-```bash
-# Install from source
-git clone https://github.com/nicolezattarin/Ornstein-Uhlenbeck-pricing.git
-cd Ornstein-Uhlenbeck-pricing
-pip install -r requirements.txt
-pip install -e .
-```
 
-### Parameter Estimation
-
-```python
-from ou_pricing import estimate_parameters, analyze_mean_reversion
-
-# Estimate parameters from data
-dt = 1/252  # Daily data
-estimated = estimate_parameters(price_data, dt, method='mle')
-
-print(f"Mean reversion speed: {estimated['lambda']:.3f}")
-print(f"Long-term mean: {estimated['mu']:.3f}")
-print(f"Volatility: {estimated['sigma']:.3f}")
-
-# Comprehensive analysis
-analysis = analyze_mean_reversion(price_data, dt)
-print(f"Half-life: {analysis['half_life']:.2f} days")
-print(f"Is mean-reverting: {analysis['is_mean_reverting']}")
-```
 
 ### Risk Management
 
