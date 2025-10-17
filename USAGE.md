@@ -87,15 +87,6 @@ The second plot shows the yield curves for a fixed kappa of 1%:
 - **Option Pricing** (`ou_pricing.OptionPricer`): Approximate option pricing for mean-reverting underlyings
 - **Risk Management** (`ou_pricing.RiskMetrics`): Value-at-Risk and portfolio risk analysis
 
-### Utilities
-- Parameter estimation from time series data
-- Mean reversion analysis and diagnostics
-- Yield curve calibration
-- Comprehensive plotting and visualization
-
-## Installation
-
-
 
 ### Risk Management
 
@@ -121,11 +112,3 @@ The `examples/` directory contains comprehensive demonstrations:
 
 - `basic_ou_example.py`: Core OU process simulation and analysis
 - `vasicek_example.py`: Interest rate modeling and bond pricing
-- `commodity_example.py`: Commodity pricing, options, and risk analysis
-
-Run examples with:
-```bash
-python examples/basic_ou_example.py
-python examples/vasicek_example.py
-python examples/commodity_example.py
-```
