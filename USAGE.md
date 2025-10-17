@@ -21,6 +21,26 @@ Moreover, we studied the time needed for the mean of the process to reach half o
 <img src="/imgs/OUdecayLaw.png" alt="Half-life vs Lambda" width="800"/>
 
 ### Vasicek Model
+
+
+```python
+from ou_pricing import VasicekModel
+
+# Create Vasicek model: dr_t = κ(θ - r_t)dt + σ dW_t
+vasicek = VasicekModel(kappa=0.3, theta=0.05, sigma=0.01)
+
+# Price zero-coupon bond
+bond_price = vasicek.zero_coupon_bond_price(r0=0.03, T=10.0)
+print(f"10-year bond price: ${bond_price:.4f}")
+
+# Generate yield curve
+maturities = np.array([1, 2, 5, 10, 20, 30])
+yields = vasicek.yield_curve(r0=0.03, maturities=maturities)
+
+for mat, yld in zip(maturities, yields):
+    print(f"{mat:2d}Y: {yld:.3%}")
+```
+
 Interest rate modeling with zero-coupon bond pricing, yield curve generation, and coupon bond pricing.
 
 In the following example we create a Vasicek model with parameters `κ=0.3` (mean reversion speed), `θ=0.05` (long-term interest rate (5%)), `σ=0.01` (volatility (1%)) and simulate a 20-year zero-coupon bond given an initial short rate of `r_0=0.03`. 
@@ -38,9 +58,6 @@ The second plot shows the yield curves for a fixed kappa of 1%:
 <img src="/imgs/vasicek_kappa1.png" alt="Vasicek Yield Curve kappa=1%" width="800"/>
 
 
-### Commodity Model
-- **Commodity Model** (`ou_pricing.CommodityModel`): Mean-reverting commodity price dynamics with futures pricing
-- **Volatility Model** (`ou_pricing.VolatilityModel`): Square-root diffusion for stochastic volatility
 
 ### Pricing Tools
 - **Bond Pricing** (`ou_pricing.BondPricer`): Zero-coupon and coupon bonds under Vasicek model
@@ -61,48 +78,6 @@ git clone https://github.com/nicolezattarin/Ornstein-Uhlenbeck-pricing.git
 cd Ornstein-Uhlenbeck-pricing
 pip install -r requirements.txt
 pip install -e .
-```
-
-
-### Interest Rate Modeling (Vasicek)
-
-```python
-from ou_pricing import VasicekModel
-
-# Create Vasicek model: dr_t = κ(θ - r_t)dt + σ dW_t
-vasicek = VasicekModel(kappa=0.3, theta=0.05, sigma=0.01)
-
-# Price zero-coupon bond
-bond_price = vasicek.zero_coupon_bond_price(r0=0.03, T=10.0)
-print(f"10-year bond price: ${bond_price:.4f}")
-
-# Generate yield curve
-maturities = np.array([1, 2, 5, 10, 20, 30])
-yields = vasicek.yield_curve(r0=0.03, maturities=maturities)
-
-for mat, yld in zip(maturities, yields):
-    print(f"{mat:2d}Y: {yld:.3%}")
-```
-
-### Commodity Price Modeling
-
-```python
-from ou_pricing import CommodityModel, OptionPricer
-
-# Mean-reverting commodity price
-commodity = CommodityModel(kappa=0.8, theta=80.0, sigma=15.0)
-
-# Futures pricing
-futures_price = commodity.futures_price(S0=75.0, T=1.0)
-print(f"1-year futures price: ${futures_price:.2f}")
-
-# Option pricing (approximate)
-option_data = OptionPricer.commodity_option_black_scholes_approx(
-    S0=75.0, K=80.0, T=1.0, r=0.03,
-    kappa=0.8, theta=80.0, sigma=15.0
-)
-print(f"Call option price: ${option_data['price']:.2f}")
-print(f"Delta: {option_data['delta']:.3f}")
 ```
 
 ### Parameter Estimation

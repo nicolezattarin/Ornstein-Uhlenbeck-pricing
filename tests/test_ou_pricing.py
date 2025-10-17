@@ -110,34 +110,6 @@ class TestVasicekModel:
         assert np.all(yields > 0)  # Yields should be positive
 
 
-class TestCommodityModel:
-    """Test the commodity pricing model."""
-    
-    def test_initialization(self):
-        """Test commodity model initialization."""
-        commodity = CommodityModel(kappa=0.5, theta=80.0, sigma=15.0)
-        assert commodity.kappa == 0.5
-        assert commodity.theta == 80.0
-        assert commodity.sigma == 15.0
-    
-    def test_invalid_theta(self):
-        """Test that negative theta raises error."""
-        with pytest.raises(ValueError):
-            CommodityModel(kappa=0.5, theta=-10.0, sigma=15.0)
-    
-    def test_futures_pricing(self):
-        """Test futures price calculation."""
-        commodity = CommodityModel(kappa=0.5, theta=80.0, sigma=15.0)
-        
-        # At T=0, futures should equal spot
-        fut_0 = commodity.futures_price(S0=75.0, T=0.0)
-        assert abs(fut_0 - 75.0) < 1e-10
-        
-        # At large T, futures should approach long-term mean
-        fut_large = commodity.futures_price(S0=75.0, T=100.0)
-        assert abs(fut_large - 80.0) < 0.01
-
-
 class TestBondPricer:
     """Test bond pricing utilities."""
     
