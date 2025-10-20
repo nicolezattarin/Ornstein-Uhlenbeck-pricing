@@ -1,6 +1,8 @@
 # Ornstein-Uhlenbeck Pricing Package
 
 This package offers tools for simulating, analyzing, and valuing financial instruments driven by mean-reverting stochastic processes. At its core is the Ornstein-Uhlenbeck (OU) process, a key model in quantitative finance used to represent mean-reverting behaviors commonly observed in interest rates, commodity prices, and volatility.
+
+For more details on the theoretical background and financial applications of the OU process, please refer to the [BACKGROUND.md](BACKGROUND.md) file.
 ## Features
 
 ### Core OU Process
