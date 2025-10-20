@@ -1,255 +1,113 @@
+# Ornstein-Uhlenbeck Pricing Package
 
-  
-## Background: Langevin and Fokker–Planck equations
-### What is a Langevin equation?
-A **Langevin equation** describes the dynamics of a system subject to both deterministic forces and random fluctuations.  
-It is written as a **stochastic differential equation (SDE)** of the form
+This package offers tools for simulating, analyzing, and valuing financial instruments driven by mean-reverting stochastic processes. At its core is the Ornstein-Uhlenbeck (OU) process, a key model in quantitative finance used to represent mean-reverting behaviors commonly observed in interest rates, commodity prices, and volatility.
+## Features
 
-$$
-\frac{dX_t}{dt} = F(X_t) + G(X_t)\,\xi(t),
-$$
+### Core OU Process
+- Exact simulation using analytical solutions
+- Theoretical statistical properties and PDFs
+- Parameter estimation (MLE and OLS)
 
-where:
-- $F(X_t)$ is the deterministic drift (e.g. forces from a potential),
-- $G(X_t)$ sets the noise amplitude,
-- $\xi(t)$ is Gaussian white noise with
 
-$$
-\langle \xi(t)\rangle = 0,
-\quad
-\langle \xi(t)\xi(s)\rangle = \delta(t-s).
-$$
 
-Physically, a Langevin equation models a **particle experiencing friction, deterministic forces, and random thermal kicks** from its environment.  
-It describes **individual trajectories** in phase space.
+#### Simulation and Analysis
 
+Basic simulation and analysis of an OU process can be found in `examples/basic_ou_example.py` and analysis is included in the corresponding Jupyter notebook `notebooks/OU_Process_Analysis.ipynb`.
 
-### What is a Fokker–Planck equation?
-A **Fokker–Planck equation (FPE)** describes how the **probability density** of a stochastic process evolves over time.  
-For an SDE of the form
+In the following figure we simulate 500 paths of an OU process with parameters `λ=0.5`, `μ=2.0`, `σ=0.3` over a time horizon of 10 time units with 1000 steps. The plot shows the mean-reverting behavior of the paths towards the long-term mean, alongside with the distribution and variance over time.
 
-$$
-dX_t = a(X_t)\,dt + b(X_t)\,dW_t,
-$$
+<img src="/imgs/basicOUprocess.png" alt="OU Process Simulation" width="800"/>
 
-the probability density $p(x,t)$ satisfies
+Moreover, we studied the time needed for the mean of the process to reach half of the distance to the long-term mean (half-life) for different values of `λ`. The results confirm the theoretical relationship between half-life and `λ`, given by `ln(2)/λ`.
 
-$$
-\frac{\partial p(x,t)}{\partial t}
-= -\frac{\partial}{\partial x}\![a(x)p(x,t)] + \frac{1}{2}\,\frac{\partial^2}{\partial x^2}\![b(x)^2 p(x,t)].
-$$
+<img src="/imgs/OUdecayLaw.png" alt="Half-life vs Lambda" width="800"/>
 
-- The **first term** represents **drift** (deterministic flow).  
-- The **second term** represents **diffusion** (spreading due to noise).  
 
-Physically, the Fokker–Planck equation tells you **how an ensemble of particles spreads out in state space over time**, rather than describing one single trajectory.  
-For systems in equilibrium, its stationary solution is often the **Boltzmann distribution**:
+#### Parameter Estimation
 
-$$
-p_\mathrm{eq}(x) \propto e^{-U(x)/k_B T},
-$$
+```python
+from ou_pricing import estimate_parameters, analyze_mean_reversion
 
-where $U(x)$ is the potential energy.
+# Estimate parameters from data
+dt = 1/252  # Daily data
+estimated = estimate_parameters(price_data, dt, method='mle')
 
-**Comparison:**  
-- The **Langevin equation** is trajectory-based (microscopic viewpoint) $\rightarrow$ describes how a single particle moves, including random fluctuations.
-- The **Fokker–Planck equation** is density-based (statistical viewpoint) $\rightarrow$ describes how a cloud of many such particles spreads over time.
+print(f"Mean reversion speed: {estimated['lambda']:.3f}")
+print(f"Long-term mean: {estimated['mu']:.3f}")
+print(f"Volatility: {estimated['sigma']:.3f}")
 
-Every solution of the Langevin equation contributes to the probability density in the Fokker–Planck description.
+# Comprehensive analysis
+analysis = analyze_mean_reversion(price_data, dt)
+print(f"Half-life: {analysis['half_life']:.2f} days")
+print(f"Is mean-reverting: {analysis['is_mean_reverting']}")
+```
 
-Conversely, if you know the probability density from the Fokker–Planck equation, you can sample trajectories consistent with that density via the Langevin equation.
+### Vasicek Model
 
 
----
+```python
+from ou_pricing import VasicekModel
 
-## Ornstein–Uhlenbeck (OU) as a Langevin equation in a harmonic potential
+# Create Vasicek model: dr_t = κ(θ - r_t)dt + σ dW_t
+vasicek = VasicekModel(kappa=0.3, theta=0.05, sigma=0.01)
 
-### Physical description
-The Ornstein–Uhlenbeck (OU) process describes **stochastic motion under a linear restoring force**.  
-It can be visualized as a **microscopic particle buffeted by thermal collisions** (random kicks)  
-while simultaneously being **pulled back toward an equilibrium position** by a spring-like potential.  
-Examples include a **colloidal bead in an optical trap**, or the **thermal vibration of atoms in a crystal lattice**.
+# Price zero-coupon bond
+bond_price = vasicek.zero_coupon_bond_price(r0=0.03, T=10.0)
+print(f"10-year bond price: ${bond_price:.4f}")
 
-#### Key physical ingredients
-- **Thermal noise** from the surrounding fluid drives irregular motion (diffusion).  
-- **Viscous damping** from the fluid resists rapid motion, converting kinetic energy into heat.  
-- **A harmonic restoring force** steadily pulls the particle toward the origin.  
+# Generate yield curve
+maturities = np.array([1, 2, 5, 10, 20, 30])
+yields = vasicek.yield_curve(r0=0.03, maturities=maturities)
 
-Unlike free Brownian motion, which wanders indefinitely, the OU process fluctuates **around a stable mean position**.  
-Its dynamics exhibit **exponentially decaying correlations** — the particle “forgets” its initial state on a characteristic relaxation time  
+for mat, yld in zip(maturities, yields):
+    print(f"{mat:2d}Y: {yld:.3%}")
+```
 
-$$
-\tau = \frac{\gamma}{k},
-$$  
+Interest rate modeling with zero-coupon bond pricing, yield curve generation, and coupon bond pricing.
 
-where $\gamma$ is the friction coefficient and $k$ is the spring stiffness.  
+In the following example we create a Vasicek model with parameters `κ=0.3` (mean reversion speed), `θ=0.05` (long-term interest rate (5%)), `σ=0.01` (volatility (1%)) and simulate a 20-year zero-coupon bond given an initial short rate of `r_0=0.03`. 
 
-At long times, the motion reaches **thermal equilibrium**, described by a stationary Gaussian distribution.  
-The width of these equilibrium fluctuations is set by the **thermal energy** $k_B T$:
+<img src="/imgs/OU_Vasicek_sim.png" alt="Vasicek Bond Price" width="800"/>
 
-$$
-\mathrm{Var}(x) = \frac{k_B T}{k}.
-$$
+Moreover, we generate the yield curve for maturities from 1 to 30 years with different parameter sets, illustrating the impact of mean reversion speed and volatility on the yield curve shape.
 
-In short: the OU process is **diffusion restrained by a spring** — a balance of randomness, dissipation, and restoring forces.
+The first plot shows the yield curves for a fixed kappa of 0.1%:
 
+<img src="/imgs/vasicek_kappa01.png" alt="Vasicek Yield Curve kappa=0.1%" width="800"/>
 
-## 1. Setup and notation
+The second plot shows the yield curves for a fixed kappa of 1%:
 
-Let $x(t)\in\mathbb{R}$ be the coordinate of a particle in a harmonic potential $U(x)=\tfrac12 k x^2$.  
-- $m$ = mass, $\gamma>0$ = friction coefficient, $T$ = temperature.  
-- $W_t$ = standard Wiener process.  
+<img src="/imgs/vasicek_kappa1.png" alt="Vasicek Yield Curve kappa=1%" width="800"/>
 
-### 2. Underdamped Langevin equation (second order)
 
-$$
-m\,\ddot x(t) = -\gamma \dot x(t) - k x(t) + \sqrt{2\gamma k_B T}\,\xi(t),
-$$
 
-with $\xi(t)=dW_t/dt$ (formal white noise).
+### Pricing Tools
+- **Bond Pricing** (`ou_pricing.BondPricer`): Zero-coupon and coupon bonds under Vasicek model
+- **Option Pricing** (`ou_pricing.OptionPricer`): Approximate option pricing for mean-reverting underlyings
+- **Risk Management** (`ou_pricing.RiskMetrics`): Value-at-Risk and portfolio risk analysis
 
-As a first-order system:
 
-$$
-\begin{cases}
-dq(t) = v(t)\,dt, \\
-m\,dv(t) = -\gamma v(t)\,dt - k q(t)\,dt + \sqrt{2\gamma k_B T}\,dW_t .
-\end{cases}
-$$
+### Risk Management
 
-The invariant distribution is Maxwell–Boltzmann:
+```python
+from ou_pricing import RiskMetrics
 
-$$
-\pi(q,v) \propto \exp\!\Big(-\tfrac{1}{k_B T}\big(\tfrac12 m v^2 + \tfrac12 k q^2\big)\Big).
-$$
+# Calculate Value at Risk
+ou_params = {'lambda': 0.5, 'mu': 100.0, 'sigma': 10.0}
+risk_metrics = RiskMetrics.value_at_risk(
+    current_value=100000,  # $100k position
+    ou_params=ou_params,
+    time_horizon=1/12,     # 1 month
+    confidence_level=0.05  # 5% VaR
+)
 
+print(f"5% VaR: ${risk_metrics['VaR']:,.0f}")
+print(f"Expected Shortfall: ${risk_metrics['Expected_Shortfall']:,.0f}")
+```
 
-### 3. Overdamped limit — the Ornstein–Uhlenbeck process
+## Examples
 
-When inertia is negligible ($m\to0$):
+The `examples/` directory contains comprehensive demonstrations:
 
-$$
-dx_t = -\lambda x_t\,dt + \sigma\,dW_t,
-$$
-
-where $\lambda=\tfrac{k}{\gamma},\quad \sigma=\sqrt{\tfrac{2k_B T}{\gamma}}.$
-
-This is the **OU process**, linear with additive noise.
-
-
-### 4. Solution and properties
-
-$$
-x_t = e^{-\lambda t} x_0 + \sigma\int_0^t e^{-\lambda (t-s)}\,dW_s .
-$$
-
-- Mean: $\mathbb{E}[x_t] = e^{-\lambda t} x_0$.  
-- Variance: $Var(x_t) = \frac{k_B T}{k}(1-e^{-2\lambda t})$.  
-- Stationary law: $x_t\sim\mathcal{N}(0,k_B T/k)$.  
-- Autocovariance: $Cov(x_s,x_t)=\frac{k_B T}{k}e^{-\lambda|t-s|}$.
-
-
-### 5. Fokker–Planck equation
-
-The density $p(x,t)$ satisfies
-
-$$
-\partial_t p = \lambda\,\partial_x(x p) + \tfrac12\sigma^2 \partial_{xx}^2 p.
-$$
-
-Stationary solution:
-
-$$
-\pi(x)=\sqrt{\frac{k}{2\pi k_B T}}\exp\\Big(-\frac{k x^2}{2k_B T}\Big).
-$$
-
-
-### 6. Physical meaning of parameters
-
-- $\gamma$: strength of viscous damping (how strongly the environment resists motion).  
-- $k$: stiffness of the harmonic potential (how strongly it pulls back).  
-- $T$: temperature of the bath (sets fluctuation strength via $k_B T$).  
-- $\lambda=\gamma/k$: relaxation time scale (inverse of correlation decay).  
-
-**Fluctuation–dissipation relation:**  
-Noise amplitude and damping are linked by equilibrium thermodynamics:  
-$\sigma^2 = 2 k_B T / \gamma.$
-
-
-The OU process is the overdamped Langevin equation in a harmonic potential.  
-It describes **thermal fluctuations about equilibrium**, with an **exponential memory** and a **Gaussian stationary state** determined by the thermal energy and trap stiffness.
-
----
-## Applications in Finance
-
-The Ornstein–Uhlenbeck process and related stochastic equations play a central role in **quantitative finance**, particularly in modeling mean-reverting phenomena. Here are the main applications:
-
-### 1. Interest Rate Modeling
-
-The OU process forms the backbone of several **short-rate models** for interest rates:
-
-- **Vasicek model**:  
-The short-term interest rate $r_t$ is modeled as
-
-$$
-dr_t = \kappa (\theta - r_t)\, dt + \sigma\, dW_t,
-$$
-
-where:
-- $\kappa$ is the speed of mean reversion,
-- $\theta$ is the long-term mean rate,
-- $\sigma$ is the volatility.  
-
-This is exactly an OU process for the interest rate.  
-It ensures **mean-reversion**, so interest rates do not drift to infinity or negative extremes (though negative rates are mathematically possible in this model).
-
-- **Applications**: Pricing bonds, interest rate derivatives, and risk management.
-
-
-### 2. Commodity and Energy Markets
-
-Commodity prices (e.g., oil, natural gas, electricity) often **revert to a long-term equilibrium** due to supply-demand forces:
-
-$$
-dS_t = \kappa (\theta - S_t) dt + \sigma\, dW_t
-$$
-
-- $S_t$ = spot price of the commodity.  
-- Mean-reversion reflects production costs or storage limits.  
-
-- **Applications**:  
-  - Modeling futures curves.  
-  - Risk management for energy derivatives.  
-  - Storage optimization and pricing swing options.
-
-### 3. Volatility Modeling
-
-Some stochastic volatility models treat volatility as **mean-reverting**, often modeled by a square-root OU process (Cox–Ingersoll–Ross type):
-
-$$
-d\sigma_t^2 = \kappa (\theta - \sigma_t^2) dt + \xi \sigma_t dW_t
-$$
-
-- Ensures volatility stays positive.  
-- Captures the observed **mean-reverting behavior** of implied and realized volatility.  
-
-- **Applications**: Option pricing (Heston model), risk management, Value-at-Risk calculations.
-
-
-### 4. Spread Trading and Pairs Trading
-
-The OU process is widely used to model **price spreads** between pairs of correlated assets:
-
-- Suppose $X_t = S^A_t - S^B_t$ is the spread between two stock prices.  
-- Modeling $X_t$ as OU allows traders to **identify deviations from the mean** and implement **statistical arbitrage** strategies:  
-  - Buy when spread is below the long-term mean.  
-  - Sell when spread is above the mean.  
-
-- The **speed of mean reversion** ($\lambda$) determines holding periods and trading signals.
-
-
-### 5. Risk Management and Scenario Analysis
-
-- **Fokker–Planck methods** can compute the **probability distribution** of mean-reverting variables at future times.  
-- This is useful for:  
-  - Calculating **default probabilities**.
+- `basic_ou_example.py`: Core OU process simulation and analysis
+- `vasicek_example.py`: Interest rate modeling and bond pricing
