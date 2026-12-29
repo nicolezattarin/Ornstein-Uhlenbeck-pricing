@@ -6,7 +6,9 @@
 
 A Python package to simulate mean-reverting processes and to price financial instruments that depend on them. It is built around the Ornstein-Uhlenbeck (OU) process, which describes quantities that tend to return to a long-term mean, such as interest rates, commodity prices and volatility.
 
-$$dX_t = \lambda(\mu - X_t)\,dt + \sigma\,dW_t$$
+```math
+dX_t = \lambda(\mu - X_t)\,dt + \sigma\,dW_t
+```
 
 The theory and its applications in finance are explained in [BACKGROUND.md](BACKGROUND.md).
 
@@ -70,7 +72,9 @@ print(f"Is mean-reverting: {analysis['is_mean_reverting']}")
 
 The Vasicek model applies the OU process to the short-term interest rate:
 
-$$dr_t = \kappa(\theta - r_t)\,dt + \sigma\,dW_t$$
+```math
+dr_t = \kappa(\theta - r_t)\,dt + \sigma\,dW_t
+```
 
 ```python
 import numpy as np
