@@ -1,8 +1,13 @@
+<p align="center">
+  <img src="assets/cover.png" alt="Cover: random paths converging to their long-term mean" width="100%" />
+</p>
+
 # Ornstein-Uhlenbeck Pricing Package
 
 This package offers tools for simulating, analyzing, and valuing financial instruments driven by mean-reverting stochastic processes. At its core is the Ornstein-Uhlenbeck (OU) process, a key model in quantitative finance used to represent mean-reverting behaviors commonly observed in interest rates, commodity prices, and volatility.
 
 For more details on the theoretical background and financial applications of the OU process, please refer to the [BACKGROUND.md](BACKGROUND.md) file.
+
 ## Features
 
 ### Core OU Process
@@ -18,11 +23,11 @@ Basic simulation and analysis of an OU process can be found in `examples/basic_o
 
 In the following figure we simulate 500 paths of an OU process with parameters `λ=0.5`, `μ=2.0`, `σ=0.3` over a time horizon of 10 time units with 1000 steps. The plot shows the mean-reverting behavior of the paths towards the long-term mean, alongside with the distribution and variance over time.
 
-<img src="/imgs/basicOUprocess.png" alt="OU Process Simulation" width="800"/>
+<img src="imgs/basicOUprocess.png" alt="OU Process Simulation" width="800"/>
 
 Moreover, we studied the time needed for the mean of the process to reach half of the distance to the long-term mean (half-life) for different values of `λ`. The results confirm the theoretical relationship between half-life and `λ`, given by `ln(2)/λ`.
 
-<img src="/imgs/OUdecayLaw.png" alt="Half-life vs Lambda" width="800"/>
+<img src="imgs/OUdecayLaw.png" alt="Half-life vs Lambda" width="800"/>
 
 
 #### Parameter Estimation
@@ -48,6 +53,7 @@ print(f"Is mean-reverting: {analysis['is_mean_reverting']}")
 
 
 ```python
+import numpy as np
 from ou_pricing import VasicekModel
 
 # Create Vasicek model: dr_t = κ(θ - r_t)dt + σ dW_t
@@ -69,17 +75,17 @@ Interest rate modeling with zero-coupon bond pricing, yield curve generation, an
 
 In the following example we create a Vasicek model with parameters `κ=0.3` (mean reversion speed), `θ=0.05` (long-term interest rate (5%)), `σ=0.01` (volatility (1%)) and simulate a 20-year zero-coupon bond given an initial short rate of `r_0=0.03`. 
 
-<img src="/imgs/OU_Vasicek_sim.png" alt="Vasicek Bond Price" width="800"/>
+<img src="imgs/OU_Vasicek_sim.png" alt="Vasicek Bond Price" width="800"/>
 
 Moreover, we generate the yield curve for maturities from 1 to 30 years with different parameter sets, illustrating the impact of mean reversion speed and volatility on the yield curve shape.
 
 The first plot shows the yield curves for a fixed kappa of 0.1%:
 
-<img src="/imgs/vasicek_kappa01.png" alt="Vasicek Yield Curve kappa=0.1%" width="800"/>
+<img src="imgs/vasicek_kappa01.png" alt="Vasicek Yield Curve kappa=0.1%" width="800"/>
 
 The second plot shows the yield curves for a fixed kappa of 1%:
 
-<img src="/imgs/vasicek_kappa1.png" alt="Vasicek Yield Curve kappa=1%" width="800"/>
+<img src="imgs/vasicek_kappa1.png" alt="Vasicek Yield Curve kappa=1%" width="800"/>
 
 
 
