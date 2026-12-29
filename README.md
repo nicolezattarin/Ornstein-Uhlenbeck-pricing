@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/cover.png" alt="Simulated mean-reverting paths with their expected value in red" width="100%" />
+  <img src="assets/cover.png" alt="Cover: random paths converging to their long-term mean" width="100%" />
 </p>
 
 # Ornstein-Uhlenbeck Pricing Package
